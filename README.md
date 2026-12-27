@@ -1,0 +1,1 @@
+Geçici dal, kullanılmıyor; silinebilir.
