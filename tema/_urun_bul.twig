@@ -1,0 +1,63 @@
+{#
+	ROBOTLA ÜRÜN BUL (/urun-bul · 1 Oca 2027) — moduller/statik_sayfalar/icerik.twig, panel ▸ Sayfalar ▸ Özel Kodlar alanında "urun-bul" yazan sayfada çağırır.
+	Üç soru: kimin için, ne için, bütçe. e: genel çok satanların ilk ellisinde ("Çok satan" etiketi yalnız ona yazılır). Sonuç yalnız stoktaki gerçek ürünlerden; sıra platformun en çok satan sırası. Yapay zekâ servisi yoktur, ücret çıkmaz.
+	Sorular ve kategori numaraları aşağıdaki tek listeden gelir (a ad, i açıklama, k kategori numaraları). Stoklu ürünü olmayan seçenek kendiliğinden gizlenir.
+	Davranış: scripts.js "ROBOTLA ÜRÜN BUL". Görünüm: sayfa-diger.css .tb-bul. Adres #hediye.kahve.250 biçiminde paylaşılabilir, geri tuşu bir önceki soruya döner.
+#}
+{% set tbvS = [
+	{'k': 'ev', 'a': 'Evim için', 'i': 'Mutfak, banyo, düzen, temizlik', 'g': 'i-home', 'n': [
+		{'k': 'hazirlik', 'a': 'Doğramak, rendelemek', 'i': 'Rondo, rende, soyacak, kesim tahtası', 'c': [67, 659, 356, 139, 176, 49, 41, 177, 365, 363, 107, 327, 378]},
+		{'k': 'firin', 'a': 'Kek, kurabiye, hamur', 'i': 'Kalıp, hamur matı, un eleği', 'c': [148, 201, 575, 287, 660, 171, 215, 181, 23, 162, 613, 143, 126, 38]},
+		{'k': 'servis', 'a': 'Servis ve sunum', 'i': 'Servis seti, yağdanlık, sunumluk', 'c': [168, 589, 590, 624, 581, 582, 485, 398, 577, 588, 325, 186, 623, 311, 193, 115, 179, 94, 110, 152, 128]},
+		{'k': 'icecek', 'a': 'Kahve, çay, içecek', 'i': 'Bardak, kupa, köpürtücü, ısıtıcı', 'c': [415, 593, 617, 616, 574, 117, 620, 487, 424, 403, 391, 371, 153]},
+		{'k': 'duzen', 'a': 'Saklama ve düzen', 'i': 'Saklama kabı, sepet, raf, askı', 'c': [333, 313, 212, 104, 552, 419, 430, 213, 586, 61, 182]},
+		{'k': 'banyo', 'a': 'Banyo', 'i': 'Sabunluk, duş başlığı, raf, lif', 'c': [538, 537, 414, 586, 223, 462, 125, 137, 182, 61]},
+		{'k': 'temizlik', 'a': 'Temizlik ve çamaşır', 'i': 'Mop, fırça, bez, eldiven', 'c': [101, 359, 475, 618, 183, 606, 663, 400, 594]},
+		{'k': 'isik', 'a': 'Işık, ferahlık, ufak tamir', 'i': 'Lamba, nemlendirici, bant, tekerlek', 'c': [611, 555, 572, 547, 587, 409, 607, 559, 461, 464, 548]}
+	]},
+	{'k': 'hediye', 'a': 'Hediye arıyorum', 'i': 'Sevdiğin birine, ev sahibine', 'g': 'i-heart', 'n': [
+		{'k': 'kahve', 'a': 'Kahve ve çay sevene', 'i': 'Çift cidarlı bardak, kupa, köpürtücü', 'c': [593, 415, 617, 620, 403]},
+		{'k': 'bakim', 'a': 'Kendine vakit ayırana', 'i': 'Işıklı ayna, masaj, bakım', 'c': [619, 561, 591, 614, 355, 661, 550]},
+		{'k': 'mutfak', 'a': 'Mutfağı sevene', 'i': 'Yağdanlık, servis seti, rondo', 'c': [590, 589, 168, 624, 152, 659, 581]},
+		{'k': 'evsahibi', 'a': 'Ev sahibine', 'i': 'Sunumluk, lokumluk, sepet, lamba', 'c': [398, 186, 623, 419, 477, 555, 577]},
+		{'k': 'teknoloji', 'a': 'Teknoloji sevene', 'i': 'Hoparlör, lamba, nemlendirici', 'c': [571, 572, 611, 555, 547, 646]},
+		{'k': 'surpriz', 'a': 'Küçük bir sürpriz', 'i': 'Figürlü bardak, kumbara, şemsiye', 'c': [574, 558, 579, 623, 537]}
+	]},
+	{'k': 'kendim', 'a': 'Kendim için', 'i': 'Bakım, masaj, su, çalışma masası', 'g': 'i-sparkles', 'n': [
+		{'k': 'ayna', 'a': 'Makyaj aynası', 'i': 'Işıklı ve masaüstü aynalar', 'c': [619, 561]},
+		{'k': 'masaj', 'a': 'Masaj ve egzersiz', 'i': 'Rulo, tel, el yayı', 'c': [591, 614, 355, 585]},
+		{'k': 'bakim', 'a': 'El, ayak ve saç bakımı', 'i': 'Fırça, tarak, manikür', 'c': [427, 550, 425, 130, 661, 662, 223]},
+		{'k': 'su', 'a': 'Daha çok su içmek', 'i': 'Suluk ve mataralar', 'c': [319, 621, 622, 117]},
+		{'k': 'masa', 'a': 'Çalışma masası', 'i': 'Hesap makinesi, lamba, kablo klipsi', 'c': [551, 555, 461, 547, 437]}
+	]},
+	{'k': 'yol', 'a': 'Araç ve yol için', 'i': 'Araba, kamp, seyahat', 'g': 'i-car', 'n': [
+		{'k': 'arac', 'a': 'Arabam için', 'i': 'Telefon tutucu, süpürge, numaratör', 'c': [339, 545, 597, 615, 612]},
+		{'k': 'kamp', 'a': 'Kamp ve piknik', 'i': 'Fener, matara, saklama kabı, çamaşır ipi', 'c': [503, 319, 621, 622, 333, 606, 611]},
+		{'k': 'seyahat', 'a': 'Seyahat çantası', 'i': 'Şişe, şemsiye, matara', 'c': [661, 579, 319, 622, 606, 503]}
+	]}
+] %}
+{% set tbvH = [] %}{% for s in tbvS %}{% for n in s.n %}{% for c in n.c %}{% if c not in tbvH %}{% set tbvH = tbvH|merge([c]) %}{% endif %}{% endfor %}{% endfor %}{% endfor %}
+{# urunFiltrele tek çağrıda en çok 100 ürün verir: önce genel çok satanlar (sıra buradan), sonra kategoriler sekizerli gruplarla; aynı ürün bir kez #}
+{% set tbvK = [[]] %}{% for d in tbvH|batch(8) %}{% set tbvK = tbvK|merge([d]) %}{% endfor %}
+{% set tbvG = [] %}{% set tbvU = [] %}
+{% for kume in tbvK %}{% set tbvIlk = loop.first %}{% for urun in urunFiltrele(kume, [], 1, 100) %}{% if urun.stok > 0 and urun.ID not in tbvG and urun.kategori_id in tbvH %}{% set tbvG = tbvG|merge([urun.ID]) %}
+	{% set tbvInd = urun.indirimli_fiyatlar.sabit_indirim.aktif %}
+	{% set tbvU = tbvU|merge([{
+		'n': urun.ID, 'c': urun.kategori_id, 'a': urun.adi_alt|default(urun.adi), 'l': urun.link, 'g': urun.resim,
+		'f': (tbvInd ? urun.indirimli_fiyatlar.sabit_indirim.kdv_dahil : urun.fiyat) ~ '',
+		'p': urun.degerlendirme.ortalama_oy|default(0), 'y': urun.degerlendirme.oy_sayisi|default(0), 'b': urun.ucretsiz_kargo ? 1 : 0, 'v': urun.video_var_mi ? 1 : 0, 'e': tbvIlk and loop.index <= 50 ? 1 : 0
+	}]) %}
+{% endif %}{% endfor %}{% endfor %}
+<div class="tb-bul" data-tb-bul data-wa="{% include 'ozel-moduller/_magaza.twig' with {'tbmAl': 'waLink'} %}">
+	<div class="tb-bul-ust">
+		<span class="tb-bul-r" aria-hidden="true"><img src="{{ temaDosyalari('/assets/images/tilbe-wave-160.webp') }}" alt="" width="120" height="120" fetchpriority="high" data-tb-bul-r="selam"><img src="{{ temaDosyalari('/assets/images/tilbe-thinking-160.webp') }}" alt="" width="120" height="120" data-tb-bul-r="dusun" hidden><img src="{{ temaDosyalari('/assets/images/tilbe-maintenance-160.webp') }}" alt="" width="120" height="120" loading="lazy" data-tb-bul-r="uzgun" hidden></span>
+		<div class="tb-bul-soz">
+			<h1>{{ sayfaBilgileri('baslik') }}</h1>
+			<p data-tb-bul-soz role="status">{{ tbsIcerik|striptags|trim|raw }}</p>
+		</div>
+	</div>
+	<nav class="tb-bul-yol" data-tb-bul-yol aria-label="Cevapların" hidden></nav>
+	<div class="tb-bul-alan" data-tb-bul-alan></div>
+	<noscript><p>Bu sayfa için tarayıcında JavaScript açık olmalı. <a href="{{ statikLinkler('tum_urunler') }}">Bütün ürünlere göz at</a></p></noscript>
+	<script type="application/json" data-tb-bul-veri>{{ {'s': tbvS, 'u': tbvU}|json_encode(256)|raw }}</script>
+</div>
