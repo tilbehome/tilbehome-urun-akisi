@@ -2196,8 +2196,9 @@ const tbYazim = (() => {
         if (asil.length > 2) {
             asil.forEach((_, i) => { denemeler.push(asil.filter((__, j) => j !== i).join(' ')); });
         }
-        [...asil].reverse().forEach((s) => { denemeler.push(kok(s), s); });
-        const liste = [...new Set(denemeler)].filter((t) => t.length > 2 && t !== terim).slice(0, 12);
+        /* Yazılan sözcüğün kökü düzeltilmişinden önce gelir: "kovası" kova demektir, "kovalı" değil */
+        sozler.filter((s) => asil.includes(duzeltme.get(s)?.[0] || s)).reverse().forEach((s) => { denemeler.push(kok(s), s, duzeltme.get(s)?.[0] || s); });
+        const liste = [...new Set(denemeler)].filter((t) => t.length > 2 && t !== terim).slice(0, 16);
         for (let i = 0; i < liste.length; i += 4) {
             const dilim = liste.slice(i, i + 4);
             const yanitlar = await Promise.all(dilim.map(ara));
