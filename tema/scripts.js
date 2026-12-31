@@ -1837,8 +1837,14 @@ document.addEventListener('click', () => {
         return;
     }
     $.fancybox.defaults.lang = 'tr';
-    $.fancybox.defaults.autoFocus = true;
     $.fancybox.defaults.baseTpl = $.fancybox.defaults.baseTpl.replace('role="dialog"', 'role="dialog" aria-modal="true" aria-label="Görsel büyütme"');
+    /* Açılınca odak kapatma düğmesine gelir (kütüphane odağı odaklanamayan görsele veriyordu); kapanınca açan görsele kendisi döner */
+    $(document).on('afterShow.fb', (olay, pencere) => {
+        if (!pencere.tbOdak) {
+            pencere.tbOdak = true;
+            pencere.$refs.container.find('[data-fancybox-close]').trigger('focus');
+        }
+    });
     $.fancybox.defaults.i18n.tr = {
         CLOSE: 'Kapat', NEXT: 'Sonraki', PREV: 'Önceki', ERROR: 'Görsel açılamadı. Biraz sonra tekrar dene.', PLAY_START: 'Slayt gösterisini başlat',
         PLAY_STOP: 'Slayt gösterisini durdur', FULL_SCREEN: 'Tam ekran', THUMBS: 'Küçük görseller', DOWNLOAD: 'İndir', SHARE: 'Paylaş', ZOOM: 'Yakınlaştır'
@@ -3669,7 +3675,8 @@ const tbYazim = (() => {
                 }
                 return;
             }
-            const tam = olay.key === 'Tab' && document.querySelector('[data-tb-ara-tam].open');
+            /* Açık pencerede (mobil arama, görsel büyütme) Tab dışarı çıkmaz */
+            const tam = olay.key === 'Tab' && document.querySelector('[data-tb-ara-tam].open, .fancybox-is-open');
             if (tam) {
                 const odak = hepsi('a[href], button, input', tam).filter((o) => o.offsetParent && !o.disabled);
                 if (document.activeElement === (olay.shiftKey ? odak[0] : odak.at(-1)) || !tam.contains(document.activeElement)) {

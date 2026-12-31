@@ -1,5 +1,0 @@
-{#
-    BİRİM FİYAT (1 Oca 2027) — bone, pişirme kâğıdı, kek kapsülü, mendil / peçete, sunum kâğıdı ve küllük gibi tükenen paketlerde "100 adet · adedi 1,54 TL" yazar.
-    Müşteri büyük paketin kazancını hesaplamadan görür. Adet ürün adının başındaki sayıdan ("100 Adet", "96’lı"), fiyat güncel satış fiyatından gelir; adı sayıyla başlamayan üründe
-    ve 20 adetten küçük pakette bir şey basmaz. Çağıranlar: moduller/urunler/kart.twig, moduller/urunler/profil.twig (tbaKat, tbaAd, tbaFiyat). Kategori eklemek için listeye numarası yazılır.
-#}{% if tbaKat in [552, 287, 575, 482, 485, 610] %}{% set tbaN = tbaAd|split(' ')|first|replace({'’': "'"})|split("'")|first|replace({'lü': '', 'lu': '', 'lı': '', 'li': ''}) %}{% if tbaN matches '/^[0-9]+$/' and tbaN >= 20 %}{% set tbaF = (tbaFiyat ~ '')|striptags|replace({'TL': '', '₺': '', ' ': '', ' ': '', '.': ''})|replace({',': '.'})|trim %}{% if tbaF > 0 %}{{ tbaN }} adet · adedi {{ (tbaF / tbaN)|number_format(2, ',', '.') }} TL{% endif %}{% endif %}{% endif %}
