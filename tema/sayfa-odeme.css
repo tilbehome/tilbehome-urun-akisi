@@ -1,0 +1,5933 @@
+/* SEPET, TESLİMAT, ÖDEME, ONAY — yalnız bu sayfalarda yüklenir: sepet.twig, odeme.twig (sablon.twig ▸ tbStiller · 24 Ara 2026).
+   Bütün sayfalarda ortak kurallar assets/style.css içindedir ve bu dosyadan önce gelir. */
+
+/* ==========================================================================
+   7. SEPET / ÖDEME
+   ========================================================================== */
+
+/* ═══ SEPET (moduller/sepet/*.twig · Blok Yönetimi > Sepet) ═══
+   Faz 6 (21 Ara 2026). Akış tilbev20 TB-SEPET ile aynı: adım çubuğu · kargo şeridi · ödeme bilgisi · ürün kartları |
+   sağda yapışkan sipariş özeti, indirim kodu, Teslimata Geç, güvenceler · altta öneriler. Telefonda (991 px altı) toplam +
+   düğme alt menünün üstüne sabitlenir. Sütun oranları panelde (Sepet Detayları: 100/100/100/75/75 · 25/25).
+   Davranış: assets/scripts.js "SEPET" bölümü. */
+.pattern-group-p-cart {
+    --tb-sp-yazi: var(--tb-yazi);
+    --tb-sp-gri: var(--tb-gri-koyu);
+    --tb-sp-cizgi: var(--tb-cizgi);
+    --tb-sp-zemin: var(--tb-zemin);
+    --tb-sp-marka: var(--tb-marka);
+    --tb-sp-marka-a: var(--tb-marka);
+    --tb-sp-yesil: var(--tb-yesil);
+    --tb-sp-yesil-z: var(--tb-yesil-zemin);
+}
+
+/* Sepet Detayları grubu (panelde CSS sınıfı: tb-sp-grup) — sağ sütun modülleri tek kart olarak birleşir */
+.tb-sp-grup .p-g-mod-base-content,
+.tb-sp-grup .p-g-b-c-1 .p-g-mod {
+    margin: 0;
+    border: 0;
+}
+
+.tb-sp-grup .p-g-mod-t-39 .p-g-mod-body {
+    padding: 0;
+}
+
+.tb-sp,
+.tb-spo,
+.tb-sp-onay,
+.tb-sp-gv,
+.tb-sp-kod {
+    color: var(--tb-sp-yazi);
+}
+
+.tb-sp .ic,
+.tb-spo .ic,
+.tb-sp-gv .ic {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tb-sp svg:not(.ic),
+.tb-spo svg,
+.tb-sp-onay svg,
+.tb-sp-kod svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Yalnız ekran okuyucu başlığı taşıyan modül (sepet, teslimat, ödeme) yer tutmaz */
+.pattern-group .p-g-mod:has(> .p-g-mod-body > h1.sr-only) {
+    margin: 0;
+}
+
+/* ---------- Başlık, bildirim ---------- */
+.tb-sp .tb-sp-h1 {
+    margin: 0;
+    font-size: var(--tb-fs-5xl);
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.tb-sp .tb-sp-h1 small {
+    margin-left: 6px;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+}
+
+.tb-sp .tb-sp-h2 {
+    margin: 0 0 12px;
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+}
+
+.tb-sp .tb-sp-geri {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--tb-zemin-2);
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-md);
+}
+
+.tb-sp .tb-sp-geri[hidden] {
+    display: none;
+}
+
+.tb-sp .tb-sp-geri span {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.tb-sp .tb-sp-geri button {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid currentColor;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+}
+
+.tb-sp .tb-sp-geri .tb-sp-geri-x {
+    width: 36px;
+    padding: 0;
+    border: 0;
+    font-size: var(--tb-fs-3xl);
+    line-height: 1;
+}
+
+/* ---------- Teslimat yolu (ozel-moduller/_teslimat_yolu.twig): sipariş onayı ---------- */
+.tb-ty {
+    margin: 0 0 16px;
+    padding: 16px;
+    border: 1px solid var(--tb-cizgi);
+    border-radius: 14px;
+    background: var(--tb-beyaz);
+    text-align: left;
+}
+
+.tb-ty ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tb-ty li {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.tb-ty li + li::before {
+    content: "";
+    position: absolute;
+    top: 21px;
+    right: calc(100% + 4px);
+    width: 32px;
+    height: 3px;
+    background: radial-gradient(circle 1.5px, var(--tb-cizgi-koyu) 95%, transparent) 0 0 / 8px 3px;
+}
+
+.tb-ty li > div {
+    min-width: 0;
+    padding-right: 30px;
+}
+
+.tb-ty li:last-child > div {
+    padding-right: 0;
+}
+
+.tb-ty .tb-ty-i {
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--tb-ik-z);
+    color: var(--tb-ik);
+}
+
+.tb-ty li .tb-ty-i svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    stroke: none;
+}
+
+.tb-ty li .tb-ty-i .is-cizgi {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tb-ty li b {
+    display: block;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.tb-ty li small {
+    display: block;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tb-ty .is-yesil b {
+    color: var(--tb-yesil);
+}
+
+.tb-ty .tb-ty-o {
+    display: inline-flex;
+    margin: 6px 0 0;
+    padding: 4px 12px 4px 8px;
+    border-radius: 20px;
+    background: var(--tb-kirmizi-zemin);
+    color: var(--tb-kirmizi-koyu);
+    font-size: var(--tb-fs-xs);
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.tb-ty .tb-ty-o[hidden] {
+    display: none;
+}
+
+/* ---------- Ürün kartları ---------- */
+/* Her ürün kendi kartında */
+.tb-sp .tb-sp-l {
+    display: grid;
+    gap: 16px;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tb-sp .tb-sp-u {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) 160px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "g b f" "g k f";
+    gap: 10px 16px;
+    padding: 20px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 14px;
+    --tb-sp-zm: var(--tb-beyaz);
+    background: var(--tb-sp-zm);
+    position: relative;
+    transition: background-color .4s, transform .2s;
+}
+
+/* Fırsat ürünü: aynı kalınlıkta geçişli kenarlık, sol üst köşeye oturan aynı geçişte rozet */
+.tb-sp .tb-sp-u.is-firsat {
+    --tb-sp-fr: linear-gradient(90deg, #FF8A00 0%, #E8381C 45%, #D61F69 100%);
+    border-color: transparent;
+    background: linear-gradient(var(--tb-sp-zm), var(--tb-sp-zm)) padding-box, var(--tb-sp-fr) border-box;
+}
+
+.tb-sp .tb-sp-u-fr {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 10px 0 9px;
+    border-radius: 14px 0 10px 0;
+    background: var(--tb-sp-fr);
+    color: var(--tb-beyaz);
+    font-size: var(--tb-fs-3xs);
+    font-weight: 500;
+}
+
+.tb-sp .tb-sp-u-fr .ic {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+    stroke: none;
+}
+
+.tb-sp .tb-sp-u.is-degisti {
+    --tb-sp-zm: var(--tb-sari-zemin);
+}
+
+.tb-sp .tb-sp-u-g {
+    grid-area: g;
+    display: block;
+    align-self: start;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--tb-zemin-2);
+}
+
+.tb-sp .tb-sp-u-g img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tb-sp .tb-sp-u-b {
+    grid-area: b;
+    min-width: 0;
+}
+
+.tb-sp .tb-sp-u-az {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 2px 10px 2px 6px;
+    border-radius: 12px;
+    background: var(--tb-kirmizi-zemin);
+    color: var(--tb-kirmizi-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tb-sp .tb-sp-u-az .ic {
+    width: 14px;
+    height: 14px;
+}
+
+.tb-sp .tb-sp-u-ad {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-lg);
+    font-weight: 400;
+    line-height: 21px;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    word-break: break-all;
+}
+
+/* Adın altında tek satır: stok uyarısı, puan, kargo günü */
+.tb-sp .tb-sp-u-sat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin: 6px 0 0;
+}
+
+.tb-sp .tb-sp-u-ad:hover {
+    color: var(--tb-sp-marka);
+}
+
+.tb-sp .tb-sp-u-v {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    margin: 6px 0 0;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+/* Puan: yalnız değerlendirmesi olan üründe */
+.tb-sp .tb-sp-u-pu {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tb-sp .tb-sp-u-pu .ic {
+    width: 14px;
+    height: 14px;
+    color: var(--tb-yildiz);
+    fill: currentColor;
+}
+
+.tb-sp .tb-sp-u-pu i {
+    font-style: normal;
+}
+
+.tb-sp .tb-sp-u-pu b {
+    color: var(--tb-sp-yazi);
+    font-weight: 500;
+}
+
+.tb-sp .tb-sp-u-v b {
+    color: var(--tb-sp-yazi);
+    font-weight: 500;
+}
+
+.tb-sp .tb-sp-u-set {
+    margin-top: 6px;
+    font-size: var(--tb-fs-md);
+}
+
+.tb-sp .tb-sp-u-set summary {
+    color: var(--tb-sp-gri);
+    cursor: pointer;
+}
+
+.tb-sp .tb-sp-u-set ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+.tb-sp .tb-sp-u-tes {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tb-sp .tb-sp-u-tes .ic {
+    width: 16px;
+    height: 16px;
+}
+
+.tb-sp .tb-sp-u-k {
+    grid-area: k;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-self: end;
+    gap: 4px 8px;
+}
+
+.tb-sp .tb-sp-u-is {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+    transition: background-color .15s, color .15s;
+}
+
+/* İşlemler yalnız simge; yazıları ekran okuyucu için durur, fareyle ipucu çıkar */
+.tb-sp .tb-sp-u-is span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.tb-sp .tb-sp-u-is.is-sil {
+    margin-left: -10px;
+}
+
+.tb-sp .tb-sp-u-is.is-sil svg {
+    color: var(--tb-kirmizi);
+}
+
+.tb-sp .tb-sp-u-is.is-fav svg {
+    color: var(--tb-sp-marka);
+}
+
+.tb-sp .tb-sp-u-is.is-kol svg {
+    color: var(--tb-mavi);
+}
+
+.tb-sp .tb-sp-u-is:hover {
+    background: var(--tb-zemin-2);
+    color: var(--tb-sp-yazi);
+}
+
+.tb-sp .tb-sp-u-is:is(.is-sil, .is-fav):hover {
+    background: var(--tb-kirmizi-zemin);
+    color: var(--tb-kirmizi);
+}
+
+.tb-sp .tb-sp-u-is.is-kol:hover {
+    background: var(--tb-mor-zemin);
+    color: var(--tb-mor);
+}
+
+.tb-sp .tb-sp-u-is:active svg {
+    transform: scale(.86);
+}
+
+/* Adet değişince sayfa yenilenene kadar satır soluk */
+.tb-sp .tb-sp-u.is-bekliyor {
+    opacity: .55;
+    pointer-events: none;
+}
+
+/* Silinen satır kapanarak gider (yükseklik betikten verilir) */
+.tb-sp .tb-sp-u.is-siliniyor {
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    transition: height .28s ease, padding .28s ease, opacity .2s ease;
+}
+
+/* Adet üst sınırı */
+.tb-sp .tb-sp-ad .btn.is-kapali {
+    opacity: .35;
+    pointer-events: none;
+}
+
+.tb-sp .tb-sp-u-mx {
+    margin: 0 0 0 4px;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+/* Satır dürtmesi: sıradaki kazanca tek adet kala */
+.tb-sp .tb-sp-u-dr {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 0 4px;
+    padding: 5px 12px 5px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--tb-yesil-zemin);
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+    text-align: left;
+}
+
+.tb-sp .tb-sp-u-dr .ic {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--tb-yesil);
+}
+
+.tb-sp .tb-sp-u-dr b {
+    color: var(--tb-yesil);
+    font-weight: 500;
+}
+
+/* Favori / Sonra al: dokununca kalp bir kez büyür */
+.tb-sp .tb-sp-u-is.is-pop svg {
+    color: var(--tb-kirmizi);
+    animation: tb-sp-pop .45s ease;
+}
+
+@keyframes tb-sp-pop {
+    40% {
+        transform: scale(1.35);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tb-sp .tb-sp-u-is.is-pop svg {
+        animation: none;
+    }
+}
+
+/* Hızlı bakış: satır görseline dokununca açılan büyük görsel (body altına eklenir) */
+.tb-sp-bak {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(16, 24, 40, .6);
+}
+
+.tb-sp-bak-k {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(100%, 520px);
+    max-height: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--tb-beyaz);
+    overflow: auto;
+}
+
+.tb-sp-bak-k img {
+    width: 100%;
+    max-height: 62vh;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+.tb-sp-bak-k p {
+    margin: 0;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-lg);
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.tb-sp-bak-k a {
+    display: grid;
+    flex: 0 0 46px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--tb-sp-marka-a, var(--tb-marka-koyu));
+    color: var(--tb-beyaz);
+    font-size: var(--tb-fs-lg);
+    font-weight: 500;
+}
+
+.tb-sp-bak-x {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tb-beyaz);
+    color: var(--tb-yazi);
+    font-size: 22px;
+    line-height: 1;
+    box-shadow: 0 1px 4px rgba(16, 24, 40, .18);
+}
+
+.tb-sp .tb-sp-u-is :is(svg:not(.ic), .ic) {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.8;
+}
+
+.tb-sp .tb-sp-ad {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 17px;
+    background: var(--tb-beyaz);
+}
+
+.tb-sp .tb-sp-ad .btn {
+    position: relative;
+    display: grid;
+    background: transparent;
+    place-items: center;
+    width: 30px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    color: var(--tb-sp-marka);
+    border-radius: 20px;
+    transition: background-color .15s;
+}
+
+/* Dokunma alanı 44 px'e tamamlanır; kutu büyümez */
+.tb-sp .tb-sp-ad .btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0 -6px -13px;
+}
+
+.tb-sp .tb-sp-ad .form-control ~ .btn::after {
+    inset: -6px -13px -6px 0;
+}
+
+.tb-sp .tb-sp-ad .btn:hover {
+    color: var(--tb-sp-marka);
+    background: var(--tb-marka-zemin);
+}
+
+.tb-sp .tb-sp-ad .form-control {
+    width: 26px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--tb-fs-form);
+    font-weight: 500;
+    text-align: center;
+    box-shadow: none;
+}
+
+.tb-sp .tb-sp-u-f {
+    grid-area: f;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    text-align: right;
+}
+
+/* Üstü çizili fiyat, tutar ve adet fiyatı tek grup */
+.tb-sp .tb-sp-u-fy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.tb-sp .tb-sp-u-f s {
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tb-sp .tb-sp-u-f strong {
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-fs-3xl);
+    font-weight: 600;
+    line-height: 24px;
+    white-space: nowrap;
+}
+
+.tb-sp .tb-sp-u-f small {
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+}
+
+.tb-sp .tb-sp-u-f em {
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--tb-sp-yesil-z);
+    color: var(--tb-sp-yesil);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 17px;
+    white-space: nowrap;
+}
+
+.tb-sp .tb-sp-u-f em i {
+    font-style: normal;
+}
+
+/* ---------- Liste başlığı: sepette ne olduğu ilk bakışta okunur ---------- */
+.tb-sp .tb-sp-bas {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 0 4px;
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.tb-sp .tb-sp-bas .ic {
+    color: var(--tb-sp-marka);
+}
+
+.tb-sp .tb-sp-bas small {
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+}
+
+/* ---------- Giriş satırı (liste altı): kutusuz, üstte ince çizgi, ok yazının yanında ---------- */
+.tb-sp .tb-sp-gr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 28px;
+    padding: 20px 4px 0;
+    border-top: 1px solid var(--tb-sp-cizgi);
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-md);
+}
+
+.tb-sp .tb-sp-gr > svg:first-child {
+    width: 44px;
+    height: 44px;
+    padding: 11px;
+    border-radius: 50%;
+    background: var(--tb-mavi-zemin);
+    color: var(--tb-mavi);
+}
+
+.tb-sp .tb-sp-gr span {
+    flex: 0 1 auto;
+}
+
+.tb-sp .tb-sp-gr b {
+    display: block;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.tb-sp .tb-sp-gr small {
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tb-sp .tb-sp-gr .tb-sp-gr-o {
+    color: var(--tb-sp-gri);
+}
+
+/* ---------- Sipariş özeti (sağ sütun yapışkan) ---------- */
+/* Teslimat ve ödeme adımında bu kural KULLANILMAZ: o grupta platformun kendi yapışkan betiği (sticky-sidebar-992-2) sarmala satır içi
+   position: relative yazıyor; top değeri sütunu 88 px aşağı atıyordu (25 Ara 2026) */
+/* Üstteki boşluk sabit header'ın yüksekliği kadardır */
+:is(.tb-sp-grup, .tb-od-grup) .p-g-b-c-1 .p-g-b-c-wrapper {
+    position: sticky;
+    top: 88px;
+}
+
+.tb-spo {
+    padding: 24px 24px 20px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 14px 14px 0 0;
+    border-bottom: 0;
+    background: var(--tb-beyaz);
+}
+
+.tb-spo .tb-spo-u {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--tb-sp-cizgi);
+}
+
+/* Sepeti paylaş: özet başlığının sağında yazı düğmesi */
+.tb-spo .tb-sp-pay {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+    line-height: 24px;
+    white-space: nowrap;
+}
+
+.tb-spo .tb-sp-pay:hover {
+    text-decoration: underline;
+}
+
+.tb-spo .tb-sp-pay .ic {
+    color: var(--tb-wa);
+}
+
+.tb-spo .tb-spo-h {
+    margin: 0;
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.tb-spo .tb-spo-l {
+    margin: 0;
+}
+
+.tb-spo .tb-spo-l div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+    font-size: var(--tb-fs-md);
+    line-height: 20px;
+}
+
+.tb-spo .tb-spo-l dt {
+    color: var(--tb-sp-gri);
+    font-weight: 400;
+}
+
+.tb-spo .tb-spo-l dt small {
+    display: block;
+    font-size: var(--tb-fs-xs);
+}
+
+.tb-spo .tb-spo-l dd {
+    margin: 0;
+    font-weight: 400;
+    text-align: right;
+}
+
+.tb-spo .tb-spo-l .is-ind dd,
+.tb-spo .tb-spo-l .is-bedava b {
+    color: var(--tb-sp-yesil);
+    font-weight: 500;
+}
+
+.tb-spo .tb-spo-l .is-bedava s {
+    margin-right: 6px;
+    color: var(--tb-sp-gri);
+    font-weight: 400;
+}
+
+.tb-spo .tb-spo-l .is-tahmin {
+    color: var(--tb-sp-gri);
+    font-weight: 400;
+}
+
+.tb-spo .tb-spo-l .is-kod span {
+    padding: 1px 8px;
+    border-radius: 6px;
+    background: var(--tb-sp-zemin);
+}
+
+.tb-spo .tb-spo-l .is-kod a {
+    margin-left: 8px;
+    color: var(--tb-kirmizi-koyu);
+    font-size: var(--tb-fs-xs);
+}
+
+.tb-spo .tb-spo-k {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--tb-sp-yesil-z);
+    color: var(--tb-yesil);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tb-spo .tb-spo-k b {
+    font-weight: 500;
+}
+
+.tb-spo [hidden] {
+    display: none;
+}
+
+.tb-spo .tb-spo-t {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--tb-sp-cizgi);
+    font-size: var(--tb-fs-lg);
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.tb-spo .tb-spo-t strong {
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-fs-5xl);
+    font-weight: 600;
+    line-height: 24px;
+    white-space: nowrap;
+}
+
+/* İndirimli tutar fırsat rengiyle, indirimsiz tutar marka rengiyle yazılır (satırda da aynı) */
+.tb-spo .tb-spo-t.is-ind strong,
+.tb-sp .tb-sp-u-f.is-ind strong {
+    color: var(--tb-firsat);
+}
+
+.tb-spo .tb-spo-t span small {
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-2xs);
+    font-weight: 400;
+    line-height: 16px;
+    display: block;
+}
+
+.tb-spo .tb-spo-kd {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 8px 0 0;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-md);
+    line-height: 20px;
+}
+
+.tb-spo .tb-spo-kd b {
+    color: var(--tb-sp-yazi);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Taksit ve havale seçenekleri: sepet toplamı üzerinden (ozet.twig) */
+.tb-spo .tb-spo-od {
+    margin: 14px 0 0;
+    padding: 4px 12px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 12px;
+    list-style: none;
+}
+
+.tb-spo .tb-spo-od li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: var(--tb-fs-md);
+    line-height: 18px;
+}
+
+.tb-spo .tb-spo-od li + li {
+    border-top: 1px solid var(--tb-sp-cizgi);
+}
+
+.tb-spo .tb-spo-od .is-taksit .ic {
+    color: var(--tb-mor);
+}
+
+.tb-spo .tb-spo-od .is-havale .ic {
+    color: var(--tb-mavi);
+}
+
+.tb-spo .tb-spo-od span {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--tb-gri-koyu);
+}
+
+.tb-spo .tb-spo-od small {
+    display: block;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-2xs);
+    line-height: 16px;
+}
+
+.tb-spo .tb-spo-od b {
+    color: var(--tb-sp-yazi);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Tutarlar arka planda yenilenirken */
+.tb-spo.is-tazele :is(.tb-spo-l, .tb-spo-t, .tb-spo-kd, .tb-spo-od) {
+    animation: tb-sp-tazele .9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tb-spo.is-tazele :is(.tb-spo-l, .tb-spo-t, .tb-spo-kd, .tb-spo-od) {
+        animation: none;
+        opacity: .5;
+    }
+}
+
+/* ---------- İndirim kodu ---------- */
+.tb-sp-kod {
+    padding: 0 24px 20px;
+    border-right: 1px solid var(--tb-sp-cizgi);
+    border-left: 1px solid var(--tb-sp-cizgi);
+    background: var(--tb-beyaz);
+}
+
+.tb-sp-kod .ic {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tb-sp-kod summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px dashed var(--tb-gri);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+    list-style: none;
+    cursor: pointer;
+}
+
+.tb-sp-kod summary span {
+    flex: 1 1 auto;
+}
+
+.tb-sp-kod summary::-webkit-details-marker {
+    display: none;
+}
+
+.tb-sp-kod summary .tb-sp-kod-o {
+    transition: transform .2s;
+}
+
+.tb-sp-kod[open] summary .tb-sp-kod-o {
+    transform: rotate(180deg);
+}
+
+.tb-sp-kod .tb-sp-kod-f {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.tb-sp-kod .tb-sp-kod-f .form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--tb-cizgi-koyu);
+    border-radius: 12px;
+    font-size: var(--tb-fs-form);
+}
+
+.tb-sp-kod .tb-sp-kod-f .form-control:not(:placeholder-shown) {
+    text-transform: uppercase;
+}
+
+.tb-sp-kod .tb-sp-kod-f button {
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--tb-sp-marka);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+}
+
+.tb-sp-kod .tb-sp-kod-f button:hover {
+    background: var(--tb-marka-zemin);
+}
+
+.tb-sp-kod .tb-sp-kod-u {
+    margin: 8px 0 0;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+}
+
+/* Dar özet sütununda not iki satır: yeri baştan ayrılır */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .tb-sp-kod .tb-sp-kod-u {
+        min-height: 36px;
+    }
+}
+
+/* ---------- Onay düğmesi, ödeme seçenekleri, güvenceler ---------- */
+.tb-sp-onay {
+    padding: 0 24px 24px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    background: var(--tb-beyaz);
+}
+
+.tb-sp-onay .tb-sp-onay-t,
+.tb-sp-onay .tb-sp-onay-oz {
+    display: none;
+}
+
+.tb-sp-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 60px;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: var(--tb-sp-marka-a);
+    color: var(--tb-beyaz);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    transition: background-color var(--transition-time);
+}
+
+.tb-sp-cta:hover,
+.tb-sp-cta:focus {
+    background: var(--tb-marka-koyu);
+    color: var(--tb-beyaz);
+}
+
+/* Düğme oku: üstüne gelince ilerler, basınca yeni sayfa açılana kadar akar */
+.tb-sp-cta svg {
+    transition: transform .2s;
+}
+
+.tb-sp-cta:hover svg {
+    transform: translateX(4px);
+}
+
+.tb-sp-cta.is-gidiyor svg {
+    animation: tb-sp-git .6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tb-sp-cta.is-gidiyor svg {
+        animation: none;
+    }
+}
+
+.tb-sp-gvn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 10px 4px 0;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 17px;
+}
+
+.tb-sp-gvn .ic {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: var(--tb-yesil);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Sepetin altındaki vitrin (Son Gezilen Ürünler) öneri şeridine yapışmasın */
+.pattern-group-p-cart.tb-sp-grup + .pattern-group-p-cart:not(.tb-sp-grup) {
+    margin-top: var(--tb-bolum-ara);
+}
+
+.tb-sp-gv {
+    margin: var(--tb-aralik) 0 0;
+    padding: 20px clamp(20px, 2.4vw, 24px);
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 14px;
+    background: var(--tb-beyaz);
+}
+
+.tb-sp-gv h2 {
+    margin: 0 0 14px;
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.tb-sp-gv ul {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tb-sp-gv li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+/* Simge: kendi renginde açık zemin, içi hafif dolu çizim */
+.tb-sp-gv li .ic {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    border-radius: 9px;
+    background: var(--tb-ik-z);
+    color: var(--tb-ik);
+    fill: currentColor;
+    fill-opacity: .14;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .2s;
+    margin-top: 1px;
+}
+
+.tb-sp-gv li:hover .ic {
+    transform: scale(1.06);
+}
+
+.tb-sp-gv li span {
+    min-width: 0;
+}
+
+.tb-sp-gv li b {
+    display: block;
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+    line-height: 19px;
+}
+
+.tb-sp-gv li small {
+    display: block;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+/* Güven alanı (_guven.twig): satırlar, kart logoları, altta destek düğmeleri */
+.tb-sp-gv li + li {
+    padding-top: 14px;
+    border-top: 1px solid var(--tb-sp-cizgi);
+}
+
+.tb-sp-gv a {
+    color: var(--tb-sp-marka);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tb-sp-gv .tb-sp-gv-k {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.tb-sp-gv .tb-sp-gv-k i {
+    box-sizing: border-box;
+    width: 40px;
+    height: 26px;
+    border: 1px solid var(--tb-cizgi);
+    border-radius: 5px;
+    background: var(--tb-beyaz) center / 30px auto no-repeat;
+}
+
+.tb-sp-gv .tb-sp-gv-k .is-iyzico {
+    width: 58px;
+    background-image: url(images/iyzico-logo.webp);
+    background-size: 44px auto;
+}
+
+.tb-sp-gv .tb-sp-gv-k .is-visa {
+    background-image: url(images/kart-visa.webp);
+}
+
+.tb-sp-gv .tb-sp-gv-k .is-mastercard {
+    background-image: url(images/kart-mastercard.webp);
+    background-size: 26px auto;
+}
+
+.tb-sp-gv .tb-sp-gv-k .is-troy {
+    background-image: url(images/kart-troy.webp);
+}
+
+.tb-sp-gv .tb-sp-gv-k .is-amex {
+    background-image: url(images/kart-american-express.webp);
+    background-size: cover;
+}
+
+.tb-sp-gv .tb-sp-gv-y {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--tb-sp-cizgi);
+}
+
+.tb-sp-gv .tb-sp-gv-y p {
+    flex: 1 1 110px;
+    margin: 0;
+}
+
+.tb-sp-gv .tb-sp-gv-y b {
+    display: block;
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+    line-height: 19px;
+}
+
+.tb-sp-gv .tb-sp-gv-y small {
+    display: block;
+    color: var(--tb-gri);
+    font-size: var(--tb-fs-2xs);
+    line-height: 17px;
+}
+
+.tb-sp-gv .tb-sp-gv-y a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 10px;
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-xs);
+    font-weight: 500;
+    background: var(--tb-beyaz);
+    transition: border-color .15s;
+}
+
+.tb-sp-gv .tb-sp-gv-y a:hover {
+    border-color: var(--tb-cizgi-koyu);
+}
+
+.tb-sp-gv .tb-sp-gv-y a .ic {
+    color: var(--tb-mavi);
+}
+
+.tb-sp-gv .tb-sp-gv-y .is-wa .ic {
+    color: var(--tb-yesil);
+}
+
+@media (max-width: 575.98px) {
+    .tb-sp-gv .tb-sp-gv-y p {
+        flex-basis: 100%;
+    }
+
+    .tb-sp-gv .tb-sp-gv-y a {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+}
+
+.tb-sp-gv li a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Öneriler (tb_oneri.twig) ---------- */
+.tb-so {
+    margin-top: 32px;
+}
+
+.tb-so .tb-so-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--tb-sp-cizgi);
+}
+
+.tb-so .tb-so-s {
+    display: flex;
+    gap: 24px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tb-so .tb-so-s::-webkit-scrollbar {
+    display: none;
+}
+
+.tb-so .tb-so-s button {
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 400;
+}
+
+.tb-so .tb-so-s button i {
+    margin-left: 4px;
+    font-style: normal;
+}
+
+.tb-so .tb-so-s button.is-on {
+    border-bottom-color: var(--tb-sp-marka);
+    color: var(--tb-sp-yazi);
+    font-weight: 500;
+}
+
+.tb-so .tb-so-ok {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.tb-so .tb-so-ok button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 50%;
+    background: var(--tb-beyaz);
+    color: var(--tb-sp-yazi);
+}
+
+.tb-so .tb-so-a {
+    margin: 0 0 10px;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-md);
+}
+
+.tb-so .tb-so-a a {
+    color: var(--tb-sp-marka);
+    font-weight: 500;
+}
+
+.tb-so [hidden] {
+    display: none;
+}
+
+.tb-so .tb-so-l {
+    display: grid;
+    grid-auto-columns: minmax(196px, calc((100% - 5 * 14px) / 6));
+    grid-auto-flow: column;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.tb-so .tb-so-l::-webkit-scrollbar {
+    display: none;
+}
+
+.tb-so .tb-so-k {
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+/* ---------- Son sipariş (sepet_bos.twig): üyede Quka'dan, misafirde tarayıcıdaki kayıttan (scripts.js "SON SİPARİŞ") ---------- */
+.tb-ss {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    border: 1px solid var(--tb-yesil-dolgu);
+    border-radius: 14px;
+    background: var(--tb-yesil-zemin);
+}
+
+.tb-ss[hidden] {
+    display: none;
+}
+
+.tb-ss .ic {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--tb-beyaz);
+    color: var(--tb-yesil);
+}
+
+.tb-ss p {
+    flex: 1 1 200px;
+    min-width: 0;
+    margin: 0;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tb-ss p b {
+    display: block;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-lg);
+    font-weight: 500;
+    line-height: 21px;
+}
+
+.tb-ss a {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: var(--tb-yesil);
+    color: var(--tb-beyaz);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+}
+
+@media (max-width: 575.98px) {
+    .tb-ss a {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+}
+
+/* ---------- Boş sepet ---------- */
+.pattern-group .p-g-mod-body:has(> .tb-sp--bos) {
+    padding: 0;
+}
+
+.tb-sp--bos .tb-sp-bu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+}
+
+.tb-sp--bos .tb-sp-bos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 0, var(--tb-marka-zemin) 0%, var(--tb-beyaz) 62%);
+    text-align: center;
+}
+
+.tb-sp--bos .tb-sp-bos-i {
+    display: inline-grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--tb-beyaz);
+    box-shadow: 0 8px 24px rgba(201, 75, 0, .12);
+    color: var(--tb-sp-marka-a);
+}
+
+.tb-sp--bos .tb-sp-bos-i .ic {
+    width: 32px;
+    height: 32px;
+}
+
+.tb-sp--bos .tb-sp-bos p {
+    margin: 8px 0 0;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-md);
+    line-height: 20px;
+}
+
+.tb-sp--bos .tb-sp-geri {
+    margin: 12px 0 0;
+    text-align: left;
+}
+
+.tb-sp--bos .tb-sp-bos-b {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0 8px;
+}
+
+.tb-sp--bos .tb-sp-ikn {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    padding: 0 20px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    color: var(--tb-sp-yazi);
+    font-weight: 500;
+}
+
+.tb-sp--bos .tb-sp-bos-g a {
+    color: var(--tb-sp-marka);
+    font-weight: 400;
+}
+
+.tb-sp--bos .tb-sp-bk {
+    padding: 24px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 20px;
+    background: var(--tb-beyaz);
+}
+
+.tb-sp--bos .tb-spo-h {
+    margin: 0 0 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--tb-sp-cizgi);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+}
+
+.tb-sp--bos .tb-sp-bk ul {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tb-sp--bos .tb-sp-bk li {
+    display: flex;
+    gap: 12px;
+    font-size: var(--tb-fs-md);
+}
+
+.tb-sp--bos .tb-sp-bk li > span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.tb-sp--bos .tb-sp-cta {
+    height: 46px;
+    padding: 0 24px;
+}
+
+.tb-sp--bos .tb-sp-bk .is-y {
+    background: var(--tb-sp-yesil-z);
+    color: var(--tb-sp-yesil);
+}
+
+.tb-sp--bos .tb-sp-bk .is-m {
+    background: var(--tb-mavi-zemin);
+    color: var(--tb-mavi);
+}
+
+.tb-sp--bos .tb-sp-bk .is-t {
+    background: var(--tb-marka-zemin);
+    color: var(--tb-sp-marka);
+}
+
+.tb-sp--bos .tb-sp-bk small {
+    display: block;
+    margin-top: 2px;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tb-sp--bos .tb-sp-kt {
+    margin-top: 32px;
+}
+
+.tb-sp--bos .tb-sp-kt-l {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tb-sp--bos .tb-sp-kt-l a {
+    padding: 8px 14px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 18px;
+    background: var(--tb-beyaz);
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+}
+
+.tb-sp--bos .tb-sp-kt-l a:hover {
+    border-color: var(--tb-sp-marka-a);
+    color: var(--tb-sp-marka);
+}
+
+/* ═══ ÖDEME (moduller/odeme/*.twig · Blok Yönetimi > Ödeme) ═══
+   Faz 6 (21 Ara 2026). İşaretleme tilbev20 TB-ÖDEME ile aynı (tbo-*), platform alanları ve işlevleri aynen.
+   Akış: adımlar + rozetler · solda ürünler (açılır), adres, kargo, sipariş notu | ödeme yöntemi, sözleşme ·
+   sağda yapışkan özet + düğme + güvenceler · 3. adımda sipariş onayı. Davranış: scripts.js "ÖDEME" bölümü. */
+.pattern-group-p-payment {
+    --tb-sp-yazi: var(--tb-yazi);
+    --tb-sp-gri: var(--tb-gri-koyu);
+    --tb-sp-cizgi: var(--tb-cizgi);
+    --tb-sp-zemin: var(--tb-zemin);
+    --tb-sp-marka: var(--tb-marka);
+    --tb-sp-marka-a: var(--tb-marka);
+    --tb-sp-yesil: var(--tb-yesil);
+    --tb-sp-yesil-z: var(--tb-yesil-zemin);
+    --tb-sp-fs-toplam: 26px;
+    color: var(--tb-sp-yazi);
+}
+
+.pattern-group-p-payment .ic {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Adımlar, başlık ---------- */
+/* ---------- Modül kartları (platform Ödeme modülleri) ---------- */
+/* Kart aralığı (Bünyamin 25 Ara 2026) — sepet, teslimat, ödeme ortak: dış çerçeveler arası her yönde eşit — masaüstü 24, 991 px altı 20;
+   header altı 44 / 28 (20 px header modülünün kendi payı + buradaki üst boşluk) */
+.pattern-group-p-cart,
+.pattern-group-p-payment {
+    --tb-aralik: 24px;
+}
+
+.pattern-group-p-cart:not(.tb-sp-grup) + .tb-sp-grup,
+.tb-od-grup {
+    padding-top: 24px;
+}
+
+@media (min-width: 992px) {
+    .tb-sp-grup .pattern-group-body > .row,
+    .tb-od-grup .pattern-group-body > .row {
+        margin: 0 -12px;
+    }
+
+    .tb-sp-grup .pattern-group-body > .row > .col-list,
+    .tb-od-grup .pattern-group-body > .row > .col-list {
+        padding: 0 12px;
+    }
+}
+
+.tb-od-grup .p-g-mod-base-content {
+    margin-bottom: var(--tb-aralik);
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 14px;
+    background: var(--tb-beyaz);
+}
+
+/* Kargo firması ile kargo notu tek kart: üstteki kartın altı, alttakinin üstü açılır (aradaki "Teslimat Zamanı" modülü gizlidir) */
+.tb-od-grup .p-g-mod-base-content:has(.shipment-methods) {
+    margin-bottom: 0;
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+}
+
+.tb-od-grup .p-g-mod-base-content:has([data-tbo-hn]) {
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+}
+
+.tb-od-grup .p-g-mod-base-content:has([data-tbo-hn]) > .p-g-mod-header {
+    padding-top: 0;
+}
+
+.tb-od-grup .p-g-mod-base-content > .p-g-mod-header {
+    height: auto;
+    padding: 20px 24px 0;
+    border: 0;
+    background: transparent;
+}
+
+.tb-od-grup .p-g-mod-base-content > .p-g-mod-header .p-g-m-h-i-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    line-height: 22px;
+}
+
+.tb-od-grup .p-g-mod-base-content > .p-g-mod-body {
+    padding: 16px 24px 24px;
+}
+
+/* Kart başlığı: yuvarlak renkli simge, ad ve kısa açıklama */
+.pattern-group-p-payment .tbo-mi {
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--tb-ik-z);
+    color: var(--tb-ik);
+}
+
+.pattern-group-p-payment .tbo-mi .ic {
+    width: 21px;
+    height: 21px;
+}
+
+.pattern-group-p-payment .tbo-mb {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.pattern-group-p-payment .tbo-mb small {
+    display: block;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+    line-height: 18px;
+}
+
+/* ---------- Form alanları ---------- */
+.pattern-group-p-payment .form-group {
+    margin-bottom: 14px;
+}
+
+.pattern-group-p-payment .form-group > label {
+    margin-bottom: 6px;
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+}
+
+.pattern-group-p-payment .form-group > label .text-danger {
+    color: var(--tb-kirmizi);
+}
+
+.pattern-group-p-payment .form-control {
+    height: 54px;
+    padding: 0 14px;
+    border: 1px solid var(--tb-cizgi-koyu);
+    border-radius: 10px;
+    background-color: var(--tb-beyaz);
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-form);
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.pattern-group-p-payment textarea.form-control {
+    height: auto;
+    min-height: 92px;
+    padding: 12px 14px;
+    resize: vertical;
+}
+
+/* Tek satırlık kargo notu */
+.pattern-group-p-payment textarea.tbo-nt {
+    min-height: 54px;
+}
+
+.pattern-group-p-payment .form-control:focus {
+    border-color: var(--tb-sp-marka-a);
+    box-shadow: var(--tb-odak);
+    outline: 0;
+}
+
+.pattern-group-p-payment .form-group.has-error .form-control,
+.pattern-group-p-payment .form-control.is-invalid {
+    border-color: var(--tb-kirmizi);
+    box-shadow: 0 0 0 3px rgba(217, 45, 32, .12);
+}
+
+.pattern-group-p-payment .form-group.is-ok .form-control {
+    border-color: var(--tb-yesil-acik);
+}
+
+.pattern-group-p-payment .tbo-ip,
+.pattern-group-p-payment .tbo-ops {
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.pattern-group-p-payment .tbo-ip {
+    display: block;
+    margin-top: 5px;
+}
+
+.pattern-group-p-payment .tbo-ops {
+    display: inline;
+    margin: 0;
+}
+
+.pattern-group-p-payment .tbo-ip.is-uyari {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--tb-sari-zemin);
+    color: var(--tb-sari-koyu);
+}
+
+.pattern-group-p-payment .tbo-ip[hidden],
+.pattern-group-p-payment .tbo-oneri[hidden] {
+    display: none;
+}
+
+/* E-posta yazım önerisi: dokununca düzeltir */
+.pattern-group-p-payment .tbo-oneri {
+    display: block;
+    margin-top: 6px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--tb-mavi-zemin);
+    color: var(--tb-mavi);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.pattern-group-p-payment .tbo-tc-kapali {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-tc-ac {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin: 40px 0 14px;
+    padding: 0;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+}
+
+.pattern-group-p-payment .tbo-tc-ac[hidden],
+.pattern-group-p-payment .tbo-kalan[hidden] {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-tc-ac small,
+.pattern-group-p-payment .form-group > label small {
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+}
+
+.pattern-group-p-payment .tbo-kalan {
+    margin-left: 8px;
+    color: var(--tb-sp-yesil);
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.pattern-group-p-payment .invoice-info-description {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 0;
+    background: transparent;
+}
+
+.pattern-group-p-payment .invoice-info-description input,
+.pattern-group-p-payment .tbo-hp input,
+.pattern-group-p-payment .tbo-sz .form-check-input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--tb-sp-marka-a);
+}
+
+.pattern-group-p-payment .invoice-info-description label {
+    margin: 0;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+}
+
+.pattern-group-p-payment .invoice-info {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--tb-sp-cizgi);
+}
+
+/* Kayıtlı adres özeti (giriş yapmış, bilgileri tam üye) */
+.pattern-group-p-payment .tbo-form-gizli {
+    display: none;
+}
+
+/* Kayıtlı adres özeti: başlığın altında ince çizgi; ad ve telefon aynı satırda, adres altında, yanında kutusuz kalem; en altta fatura satırı.
+   Bilgisayarda blok başlık yazısının hizasından başlar (daire simge 44 + boşluk 12) */
+.pattern-group-p-payment .tbo-ak-w {
+    padding-top: 12px;
+    border-top: 1px solid var(--tb-sp-cizgi);
+}
+
+@media (min-width: 576px) {
+    .pattern-group-p-payment .tbo-ak-w {
+        margin-left: 56px;
+    }
+}
+
+.pattern-group-p-payment .tbo-ak {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 14px;
+}
+
+.pattern-group-p-payment .tbo-ak-k {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    justify-content: start;
+    gap: 4px 20px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--tb-fs-xs);
+}
+
+.pattern-group-p-payment .tbo-ak-k li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--tb-yazi-2);
+    line-height: 18px;
+}
+
+.pattern-group-p-payment .tbo-ak-k li:last-child {
+    grid-column: 1 / -1;
+}
+
+.pattern-group-p-payment .tbo-ak-k b {
+    color: var(--tb-yazi);
+    font-weight: 500;
+}
+
+.pattern-group-p-payment .tbo-ak-w .ic {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    color: var(--tb-ik, var(--tb-gri));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pattern-group-p-payment .tbo-ak-v {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+}
+
+/* Değiştir düğmeleri yazısız ve kutusuz: kalem simgesi (adı aria-label ve title ile okunur); üzerine gelince zemin belirir */
+.pattern-group-p-payment .tbo-ak-d,
+.pattern-group-p-payment .tbo-ak-f button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-top: -5px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--tb-sp-marka);
+    transition: background-color .15s;
+}
+
+.pattern-group-p-payment .tbo-ak-d:hover,
+.pattern-group-p-payment .tbo-ak-f button:hover {
+    background: var(--tb-marka-zemin);
+}
+
+.pattern-group-p-payment .tbo-ak-w button .ic {
+    width: 16px;
+    height: 16px;
+    margin-top: 0;
+    color: inherit;
+}
+
+.pattern-group-p-payment .tbo-ak-f {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    margin: 8px 0 0;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+}
+
+.pattern-group-p-payment .tbo-ak-f button {
+    margin-top: 0;
+}
+
+.pattern-group-p-payment .tbo-ak-vz {
+    margin-bottom: 10px;
+    text-align: right;
+}
+
+/* Yarım kalan adres geri getirildi (adres.twig [data-tbo-tsl]) */
+.pattern-group-p-payment .tbo-tsl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 6px 6px 6px 14px;
+    border-radius: 12px;
+    background: var(--tb-sp-yesil-z);
+    color: var(--tb-sp-yesil);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.pattern-group-p-payment .tbo-tsl[hidden] {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-tsl button {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* ---------- Kargo firması (sütun en çok kap genişliği: 320–360 px'te DHL kartı 12 px taşıyordu · #195) ---------- */
+.pattern-group-p-payment .shipment-methods {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+/* Bilgisayarda firmalar yan yana, kart içi dikey: solda üstte seçim dairesi, ortada logo, altında ad ve açıklama; telefonda alt alta satır */
+@media (min-width: 768px) {
+    .pattern-group-p-payment .shipment-methods {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .pattern-group-p-payment .shipment-methods .method {
+        position: relative;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        min-height: 112px;
+        padding: 18px 12px 14px;
+        text-align: center;
+    }
+
+    .pattern-group-p-payment .shipment-methods .method .checkbox {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+    }
+
+    .pattern-group-p-payment .shipment-methods .method .name {
+        flex: 0 0 auto;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .pattern-group-p-payment .shipment-methods .method .info {
+        align-items: center;
+        text-align: center;
+    }
+
+    .pattern-group-p-payment .shipment-methods .method .image img {
+        width: 76px;
+        height: 36px;
+    }
+}
+
+.pattern-group-p-payment .shipment-methods .method {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--tb-cizgi-koyu);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+}
+
+/* Kenarlık seçili kutuyu izler: platform .active sınıfını yalnız sayfa açılırken yazıyor, seçim değişince güncellemiyor */
+.pattern-group-p-payment .shipment-methods .method:has(input:checked) {
+    border-color: var(--tb-sp-marka-a);
+    background: var(--tb-beyaz);
+    box-shadow: inset 0 0 0 1px var(--tb-sp-marka-a);
+}
+
+.pattern-group-p-payment .shipment-methods .method .form-check {
+    margin: 0;
+}
+
+.pattern-group-p-payment .shipment-methods .method .form-check-input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--tb-sp-marka-a);
+}
+
+.pattern-group-p-payment .shipment-methods .method .name {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* Logo çerçevesiz durur (platformun kutusu kaldırıldı) */
+.pattern-group-p-payment .shipment-methods .method .image {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.pattern-group-p-payment .shipment-methods .method .image img {
+    width: 56px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.pattern-group-p-payment .shipment-methods .method .info {
+    min-width: 0;
+}
+
+.pattern-group-p-payment .shipment-methods .method .info span {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+    color: var(--tb-yazi);
+}
+
+.pattern-group-p-payment .shipment-methods .method .info small {
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+}
+
+/* Bedel satırda gösterilmez: sağdaki özette yazıyor (Bünyamin 25 Ara 2026). Satırın şablonu platformdan geliyor, tema dosyasında bulunamadı */
+.pattern-group-p-payment .shipment-methods .method .price {
+    display: none;
+}
+
+/* ---------- Hediye paketi, sipariş notu ---------- */
+.pattern-group-p-payment .tbo-hp .gift-pack-price {
+    font-size: var(--tb-fs-md);
+}
+.pattern-group-p-payment .tbo-hp {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 14px 12px;
+    cursor: pointer;
+}
+
+/* Bedel etiketin hemen yanında durur */
+.pattern-group-p-payment .tbo-hp span {
+    flex: 0 1 auto;
+}
+
+.pattern-group-p-payment .tbo-hp b {
+    display: block;
+    font-size: var(--tb-fs-md);
+}
+
+.pattern-group-p-payment .tbo-hp em {
+    white-space: nowrap;
+    color: var(--tb-sp-marka);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.pattern-group-p-payment .tbo-hn {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+/* Hazır notlar çerçevesiz: açık gri zeminli; seçilince yeşil zemin ve sağında onay işareti */
+.pattern-group-p-payment .tbo-hn button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--tb-zemin);
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-md);
+    transition: background-color .15s, color .15s;
+}
+
+.pattern-group-p-payment .tbo-hn button[aria-pressed="true"] {
+    background: var(--tb-sp-yesil-z);
+    color: var(--tb-sp-yesil);
+    font-weight: 500;
+}
+
+.pattern-group-p-payment .tbo-hn button[aria-pressed="true"]::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 9px;
+    height: 5px;
+    margin-top: -3px;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    transform: rotate(-45deg);
+}
+
+/* Telefonda üç eşit düğme tek satırda; uzun yazı iki satıra iner */
+@media (max-width: 575.98px) {
+    .pattern-group-p-payment .tbo-hn {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pattern-group-p-payment .tbo-hn button {
+        gap: 5px;
+        height: 48px;
+        padding: 0 4px;
+        border-radius: 12px;
+        font-size: var(--tb-fs-xs);
+        line-height: 16px;
+    }
+}
+
+/* ---------- Siparişteki ürünler (açılır) ---------- */
+/* ---------- Sağ sütun: özet, düğme ---------- */
+.tb-od-grup .p-g-b-c-1 .p-g-mod {
+    margin: 0;
+    border: 0;
+    background: transparent;
+}
+
+.tb-od-grup .p-g-b-c-1 .p-g-mod-body {
+    padding: 0;
+}
+
+/* Sipariş Özeti: Blok Yönetimi > Ödeme > Ana İçerik 2. sütunda Özel Tema Modülü (T43, moduller/odeme/ozet.twig).
+   Platformun hazır Sipariş Özeti (T34) modülü tema dosyası okumadığı için kapatıldı (21 Ara). */
+.pattern-group-p-payment .tbo-oz {
+    padding: 24px 24px 20px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    background: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .tbo-oz-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--tb-sp-cizgi);
+}
+
+.pattern-group-p-payment .tbo-oz-h h2 {
+    margin: 0;
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.pattern-group-p-payment .tbo-oz-h a {
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    text-decoration: underline;
+    white-space: nowrap;
+}
+
+.pattern-group-p-payment .tbo-oz-h a:hover {
+    color: var(--tb-sp-marka);
+}
+
+.pattern-group-p-payment .tbo-oz-t {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    background: transparent;
+}
+
+.pattern-group-p-payment .tbo-oz-t th {
+    padding: 4px 0;
+    border: 0;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+    line-height: 20px;
+}
+
+.pattern-group-p-payment .tbo-oz-t th[colspan] {
+    color: var(--tb-sp-yazi);
+    font-weight: 400;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.pattern-group-p-payment .tbo-oz-t .tbo-oz-in th[colspan] {
+    color: var(--tb-yesil);
+    font-weight: 500;
+}
+
+/* Toplam çizgisinin üstündeki satır, başlık çizgisinin altıyla aynı boşlukta durur */
+.pattern-group-p-payment .tbo-oz-t tr:has(+ .tbo-oz-top) th {
+    padding-bottom: 14px;
+}
+
+.pattern-group-p-payment .tbo-oz-t .tbo-oz-top th {
+    padding-top: 14px;
+    border-top: 1px dashed var(--tb-sp-cizgi);
+    color: var(--tb-sp-yazi);
+    font-weight: 500;
+    vertical-align: middle;
+}
+
+.pattern-group-p-payment .tbo-oz-t .tbo-oz-top th small {
+    display: block;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+    line-height: 16px;
+}
+
+.pattern-group-p-payment .tbo-oz-t .tbo-oz-top th .final {
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-sp-fs-toplam);
+    font-weight: 600;
+    line-height: 32px;
+}
+
+/* Taksit ya da yöntem değişip tutar yenilenince kısa vurgu (scripts.js taksitYaz) */
+.pattern-group-p-payment .tbo-oz-t .final.is-bekle {
+  opacity: .35;
+}
+
+.pattern-group-p-payment .tbo-oz-t .final.is-degisti {
+    display: inline-block;
+    animation: tb-vurus .45s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pattern-group-p-payment .tbo-oz-t .final.is-degisti {
+        animation: none;
+    }
+}
+
+.pattern-group-p-payment .tbo-oz p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+/* Özette kargo günü satırı: kutularla aynı aralık */
+.pattern-group-p-payment .tbo-oz .tb-ks,
+.tb-spo .tb-ks {
+    margin-top: 14px;
+}
+
+@media (min-width: 992px) {
+    .pattern-group-p-payment .tbo-oz .tb-ks,
+    .tb-spo .tb-ks {
+        min-height: 18px;
+    }
+}
+
+.pattern-group-p-payment .tbo-oz p[hidden] {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-oz p b {
+    font-weight: 500;
+}
+
+.pattern-group-p-payment .tbo-oz .tbo-oz-k {
+    background: var(--tb-sp-yesil-z);
+    color: var(--tb-sp-yazi);
+}
+
+.pattern-group-p-payment .tbo-oz .tbo-oz-k .ic {
+    color: var(--tb-yesil);
+}
+
+.pattern-group-p-payment .tbo-oz .tbo-oz-k b {
+    color: var(--tb-yesil);
+}
+
+.pattern-group-p-payment .tbo-oz-x .tbo-oz-kg {
+    flex-wrap: wrap;
+    background: var(--tb-marka-zemin);
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-2xs);
+}
+
+.pattern-group-p-payment .tbo-oz-kg .ic {
+    color: var(--tb-turuncu);
+}
+
+.pattern-group-p-payment .tbo-oz-kg span {
+    flex: 1 1 0;
+}
+
+.pattern-group-p-payment .tbo-oz-kg .is-tutar {
+    color: var(--tb-marka);
+}
+
+.pattern-group-p-payment .tbo-oz-kg .is-odul {
+    color: var(--tb-yesil);
+    white-space: nowrap;
+}
+
+.pattern-group-p-payment .tbo-oz-t .tbo-oz-hk {
+    display: inline-flex;
+    margin-left: 6px;
+    padding: 4px;
+    border-radius: 6px;
+    background: var(--tb-kirmizi-zemin);
+    color: var(--tb-kirmizi);
+    vertical-align: middle;
+}
+
+.pattern-group-p-payment .tbo-oz-t .tbo-oz-hk:hover {
+    color: var(--tb-kirmizi-koyu);
+}
+
+.pattern-group-p-payment .tbo-oz-t .tbo-oz-hk svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pattern-group-p-payment .tbo-oz-kg :is(a, button) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tb-sp-marka);
+    font-weight: 400;
+    text-decoration: underline;
+}
+
+/* Ücretsiz kargoya ne kadar kaldığını gösteren ince çubuk */
+.pattern-group-p-payment .tbo-oz-cb {
+    flex: 0 0 100%;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--tb-cizgi);
+}
+
+.pattern-group-p-payment .tbo-oz-cb i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tb-turuncu);
+}
+
+/* Havale kazancı: havale seçiliyken indirim satırı zaten özette yazar */
+.pattern-group-p-payment .tbo-oz-x .tbo-oz-hv {
+    background: var(--tb-sp-zemin);
+    font-size: var(--tb-fs-xs);
+}
+
+.pattern-group-p-payment .tbo-oz-hv .ic {
+    color: var(--tb-yesil);
+}
+
+.pattern-group-p-payment:has(.nav-link.active[data-tur="havale"]) .tbo-oz .tbo-oz-hv {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-cta-w {
+    padding: 0 24px 24px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    background: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .tbo-cta-t,
+.pattern-group-p-payment .tbo-cta-oz {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 60px;
+    border: 0;
+    border-radius: 12px;
+    /* Renk Tema Ayarları > "Ödemeyi Tamamla" düğmesinden (platform değişkeni) */
+    background: var(--complete-payment-bg);
+    color: var(--complete-payment);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    transition: background-color .15s, transform .1s;
+}
+
+.pattern-group-p-payment .tbo-cta i {
+    font-style: normal;
+}
+
+.pattern-group-p-payment .tbo-cta:hover,
+.pattern-group-p-payment .tbo-cta:focus {
+    background: var(--complete-payment-bg-hover);
+    color: var(--complete-payment-hover);
+}
+
+.pattern-group-p-payment .tbo-cta:active {
+    transform: scale(.98);
+}
+
+.pattern-group-p-payment .tbo-cta.is-bekle {
+    opacity: .7;
+    pointer-events: none;
+}
+
+/* ---------- Ödeme adımı: güven kutusu, yöntemler, sözleşme ---------- */
+.pattern-group-p-payment .tbo-gs {
+    position: relative;
+    display: none;
+    align-items: center;
+    min-height: 56px;
+    overflow: hidden;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--tb-cizgi);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    color: var(--tb-yesil);
+}
+
+/* Kart bilgisi yalnız kart sekmesi seçiliyken */
+.pattern-group-p-payment .payment-form-methods:not(.is-kp):has(.nav-link.active[data-tur="kart"]) .tbo-gs {
+    display: flex;
+}
+
+.pattern-group-p-payment .tbo-gs .ic {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--tbo-gs-z, var(--tb-yesil-zemin));
+}
+
+.pattern-group-p-payment .tbo-gs b {
+    display: block;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-lg);
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.pattern-group-p-payment .tbo-gs small {
+    display: block;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 16px;
+}
+
+/* Kart alanları doldukça: ilerleme çizgisi ve durum rengi */
+.pattern-group-p-payment .tbo-gs i {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: var(--tbo-gs-c, 0%);
+    height: 3px;
+    background: currentColor;
+    transition: width .25s;
+}
+
+/* Başlangıç, alan doldurulurken ve kart bilgileri hazır: yeşil kutu (Bünyamin 25 Ara 2026 18:16) */
+.pattern-group-p-payment .tbo-gs[data-durum="tamam"],
+.pattern-group-p-payment .tbo-gs[data-durum="acik"] {
+    --tbo-gs-z: var(--tb-beyaz);
+    border-color: transparent;
+    background: var(--tb-yesil-zemin);
+}
+
+.pattern-group-p-payment .tbo-gs[data-durum="tamam"] :is(b, small),
+.pattern-group-p-payment .tbo-gs[data-durum="acik"] :is(b, small) {
+    color: inherit;
+}
+
+.pattern-group-p-payment .tbo-gs[data-durum="uyari"] {
+    --tbo-gs-z: var(--tb-sari-zemin);
+    color: var(--tb-sari-koyu);
+}
+
+.pattern-group-p-payment .tbo-gs[data-durum="uyari"] b {
+    color: inherit;
+}
+
+@media (max-width: 575.98px) {
+    /* Uzun iletide kutu büyüyüp formu kaydırmaz */
+    .pattern-group-p-payment .tbo-gs {
+        min-height: 72px;
+    }
+}
+
+/* iyzico'nun kendi formu: açıklama + sözleşme onayı; onaya kadar form soluk ve kilitli (inert) */
+.pattern-group-p-payment .tbo-iy {
+    display: none;
+    margin: 0 0 16px;
+}
+
+.pattern-group-p-payment .payment-form-methods:not(.is-kp):has(.nav-link.active[data-tur="iyzico"]) .tbo-iy {
+    display: block;
+}
+
+/* Üst bant kart sekmesindeki güvenlik bandıyla aynı ölçüde, iyzico mavisiyle */
+.pattern-group-p-payment .tbo-iy .tbo-iy-u {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--tb-mavi-zemin);
+    color: var(--tb-mavi);
+}
+
+.pattern-group-p-payment .tbo-iy .tbo-iy-u .ic {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .tbo-iy .tbo-iy-u b {
+    display: block;
+    font-size: var(--tb-fs-lg);
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.pattern-group-p-payment .tbo-iy .tbo-iy-u small {
+    display: block;
+    font-size: var(--tb-fs-xs);
+    line-height: 16px;
+}
+
+/* Onay kutusu özet kartındaki sözleşme kutusuyla aynı görünümde */
+.pattern-group-p-payment .tbo-iy label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--tb-cizgi-koyu);
+    border-radius: 12px;
+    background: var(--tb-marka-zemin);
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-2xs);
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.pattern-group-p-payment .tbo-iy label:has(:checked) {
+    border-color: var(--tb-yesil);
+    background: var(--tb-yesil-zemin);
+}
+
+.pattern-group-p-payment .tbo-iy input {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--tb-marka);
+}
+
+.pattern-group-p-payment .tbo-iy label :checked {
+    accent-color: var(--tb-yesil);
+}
+
+.pattern-group-p-payment .tbo-iy a {
+    color: var(--tb-marka);
+    text-decoration: underline;
+}
+
+.pattern-group-p-payment .tbo-iy > small {
+    display: block;
+    margin: 6px 0 0;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 16px;
+}
+
+.pattern-group-p-payment .tbo-iy.is-uyari label {
+    border-color: var(--tb-kirmizi);
+    background: var(--tb-kirmizi-zemin);
+    animation: tbo-salla .35s;
+}
+
+.pattern-group-p-payment .tbo-iy.is-uyari > small {
+    color: var(--tb-kirmizi-koyu);
+    font-weight: 500;
+}
+
+.pattern-group-p-payment [data-tbo-iy-form][inert] {
+    opacity: .45;
+    filter: grayscale(1);
+}
+
+/* iyzico formu en dar telefona sığmıyor: kutunun yan boşluğunu kullanır ve biraz küçülür */
+@media (max-width: 359.98px) {
+    .pattern-group-p-payment [data-tbo-iy-form] {
+        margin: 0 -14px;
+        zoom: .92;
+    }
+}
+
+/* iyzico'da onay kutusu formun üstündedir ve bu kutuyla eşlidir (sayfa-odeme.js ▸ esle); aynı onay iki yerde görünmez */
+.pattern-group-p-payment.tb-od-grup:has(.nav-link.active[data-tur="iyzico"]) .tbo-sz-kutu {
+    display: none;
+}
+
+/* iyzico'da onay düğmesi yok (platform gizler): özet kartını aydınlatma satırı kapatır */
+@media (min-width: 992px) {
+    .pattern-group-p-payment.tb-od-grup:has(.nav-link.active[data-tur="iyzico"]) .tbo-sz {
+        display: flow-root;
+        border-bottom-width: 1px;
+        border-radius: 0 0 14px 14px;
+    }
+}
+
+.pattern-group-p-payment .tbo-ni {
+    display: none;
+    margin: 0 0 14px;
+}
+
+.pattern-group-p-payment .payment-form-methods:not(.is-kp):has(.nav-link.active[data-tur="kart"]) .tbo-ni {
+    display: block;
+}
+
+.pattern-group-p-payment .tbo-ni summary,
+.pattern-group-p-payment .tbo-sf summary {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.pattern-group-p-payment .tbo-ni summary::-webkit-details-marker,
+.pattern-group-p-payment .tbo-sf summary::-webkit-details-marker {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-ni summary .ic,
+.pattern-group-p-payment .tbo-sf summary .ic {
+    width: 16px;
+    height: 16px;
+    transition: transform .2s;
+}
+
+.pattern-group-p-payment .tbo-ni[open] summary .ic,
+.pattern-group-p-payment .tbo-sf details[open] summary .ic {
+    transform: rotate(180deg);
+}
+
+.pattern-group-p-payment .tbo-ni summary {
+    min-height: 32px;
+    color: var(--tb-mavi);
+}
+
+.pattern-group-p-payment .tbo-ni ul {
+    margin: 6px 0 0;
+    padding: 0;
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+    list-style: none;
+}
+
+.pattern-group-p-payment .tbo-ni li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.pattern-group-p-payment .tbo-ni li .ic {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--tb-mavi);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pattern-group-p-payment .tbo-ni li + li {
+    margin-top: 8px;
+}
+
+.pattern-group-p-payment .tbo-ni li b {
+    color: var(--tb-yesil);
+    font-weight: 600;
+}
+
+.pattern-group-p-payment .payment-form-methods {
+    padding: 14px 20px 8px;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 18px;
+    height: auto;
+    margin: 8px 0 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-item {
+    margin: 0;
+}
+
+/* Her yöntemin kendi rengi yazıda ve simgede (Bünyamin 25 Ara 2026): zemin beyaz; seçili olan kendi renginde çerçeve ve onay işaretiyle ayrılır */
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link {
+    --tbo-r: var(--tb-sp-marka-a);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    position: relative;
+    height: 76px;
+    margin: 0;
+    padding: 6px 4px;
+    border: 1px solid var(--tb-cizgi-koyu);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    color: var(--tbo-r);
+    font-size: var(--tb-fs-sm);
+    line-height: 18px;
+    text-align: center;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link[data-tur="kart"] {
+    --tbo-r: #2C4770;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link[data-tur="iyzico"] {
+    --tbo-r: #2F6FED;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link[data-tur="havale"] {
+    --tbo-r: #17835B;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link[data-tur="kapi"] {
+    --tbo-r: #6D5BB0;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link[data-tur="cuzdan"] {
+    --tbo-r: #0E7490;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.active {
+    border: 2px solid var(--tbo-r);
+}
+
+/* Seçili işareti köşenin üstünde durur, adın üstüne binmez */
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.active::after {
+    content: "";
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--tbo-r) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link .ic {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link b {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Kart, havale ve kapıda ödeme: iyzico logosunun düzeni ve simge boyu — simge solda, sağında iki satır */
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.is-yan {
+    flex-direction: row;
+    gap: 4px;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.is-yan .ic {
+    width: 42px;
+    height: 42px;
+    stroke-width: 1.3;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.is-yan b {
+    font-size: var(--tb-fs-lg);
+    text-align: left;
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.is-yan small {
+    display: block;
+    white-space: normal;
+    text-wrap: balance;
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+    line-height: 16px;
+    color: var(--tb-gri-koyu);
+}
+
+@media (max-width: 359.98px) {
+    .pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link b {
+        font-size: var(--tb-fs-xs);
+    }
+
+    /* 360 px altında ad küçülür: simge ile ad yan yana kalır */
+    .pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.is-yan b {
+        font-size: var(--tb-fs-md);
+    }
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link em {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--tb-yesil-dolgu);
+    color: var(--tb-yesil);
+    font-size: 10px;
+    font-style: normal;
+    line-height: 15px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link img {
+    width: auto;
+    height: 32px;
+}
+
+.pattern-group-p-payment .payment-form-methods .tab-content {
+    min-height: 0;
+}
+
+.pattern-group-p-payment .payment-form-methods .payment-method-form {
+    padding: 4px 0 12px;
+}
+
+/* Tutar sınırını aşan siparişte kapıda ödeme: sekme öteki sekmeler gibi durur; basınca öteki yollar açılır ve alttaki yöntem formu gizlenir */
+.pattern-group-p-payment .payment-form-methods .nav-tabs .tbo-kp.is-on {
+    border-color: var(--tb-cizgi-koyu);
+}
+
+.pattern-group-p-payment .payment-form-methods.is-kp .tab-content {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-kp-not {
+    margin: 0 0 16px;
+}
+
+.pattern-group-p-payment .tbo-kp-not[hidden] {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-kp-not strong {
+    color: var(--tb-yazi);
+    font-weight: 600;
+}
+
+.pattern-group-p-payment .tbo-kp-not strong.is-yesil {
+    color: var(--tb-yesil);
+}
+
+/* En üstte özür satırı */
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-oz {
+    margin: 0 0 10px;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+    line-height: 20px;
+}
+
+/* Başlık bandı kart sekmesindeki güvenlik bandıyla aynı ölçüde: olumlu başlık, altında neden cümlesi */
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-u {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    color: var(--tb-marka);
+}
+
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-u .ic {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--tb-marka-zemin);
+}
+
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-u b {
+    display: block;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-u small {
+    display: block;
+    margin-top: 4px;
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-md);
+    line-height: 20px;
+}
+
+/* Yönlendirme satırı */
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-y {
+    margin: 14px 0 0;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-md);
+    line-height: 20px;
+    font-weight: 500;
+}
+
+/* Öteki yollar: rozetli, üçer gerekçeli seçilebilir kartlar. Bilgisayarda yan yana ve kartın kendi düğmesiyle; telefonda alt alta, düğme yerine sağda ok */
+.pattern-group-p-payment .tbo-kp-l {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.pattern-group-p-payment .tbo-kp-l button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--tb-cizgi-koyu);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    color: var(--tb-gri-koyu);
+    text-align: left;
+    transition: border-color .2s ease, background-color .2s ease;
+}
+
+.pattern-group-p-payment .tbo-kp-l button:hover {
+    border-color: var(--tb-marka);
+}
+
+.pattern-group-p-payment .tbo-kp-l button.is-one {
+    border-color: var(--tb-yesil);
+}
+
+.pattern-group-p-payment .tbo-kp-l .tbo-kp-k {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.pattern-group-p-payment .tbo-kp-l .tbo-kp-k .ic {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    color: var(--tb-mavi);
+}
+
+.pattern-group-p-payment .tbo-kp-l .is-one .tbo-kp-k .ic {
+    color: var(--tb-yesil);
+}
+
+.pattern-group-p-payment .tbo-kp-l .tbo-kp-k b {
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-lg);
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.pattern-group-p-payment .tbo-kp-l .tbo-kp-k em {
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--tb-mavi-zemin);
+    color: var(--tb-mavi);
+    font-size: var(--tb-fs-3xs);
+    font-style: normal;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+.pattern-group-p-payment .tbo-kp-l .is-one .tbo-kp-k em {
+    background: var(--tb-yesil-dolgu);
+    color: var(--tb-yesil);
+}
+
+.pattern-group-p-payment .tbo-kp-l .tbo-kp-g {
+    display: grid;
+    flex: 1 1 auto;
+    align-content: start;
+    gap: 6px;
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+    color: var(--tb-yazi-2);
+}
+
+.pattern-group-p-payment .tbo-kp-l .tbo-kp-g > span {
+    position: relative;
+    padding-left: 16px;
+}
+
+.pattern-group-p-payment .tbo-kp-l .tbo-kp-g > span::before {
+    position: absolute;
+    top: 5px;
+    left: 2px;
+    width: 8px;
+    height: 5px;
+    border: solid var(--tb-yesil);
+    border-width: 0 0 1.5px 1.5px;
+    transform: rotate(-45deg);
+    content: "";
+}
+
+.pattern-group-p-payment .tbo-kp-l .tbo-kp-b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1.5px solid var(--tb-marka);
+    border-radius: 8px;
+    color: var(--tb-marka);
+    font-size: var(--tb-fs-md);
+    font-weight: 600;
+}
+
+.pattern-group-p-payment .tbo-kp-l .is-one .tbo-kp-b {
+    border-color: var(--tb-yesil);
+    background: var(--tb-yesil);
+    color: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .tbo-kp-l .tbo-kp-b svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Güvence satırları */
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-gv {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--tb-cizgi);
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-gv span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-gv .ic {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: var(--tb-yesil);
+}
+
+/* En altta sakin satır: yine de kapıda ödemek isteyene sepeti düzenleme yolu */
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-sd {
+    margin: 12px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--tb-cizgi);
+    color: var(--tb-gri);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.pattern-group-p-payment .tbo-kp-not .tbo-kp-sd a {
+    color: var(--tb-mavi);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+    /* Telefonda başlık simgenin yanında kalır, neden cümlesi altına tam genişlikte iner; yazılar bir boy küçük ve daha hafif */
+    .pattern-group-p-payment .tbo-kp-not .tbo-kp-oz {
+        font-size: var(--tb-fs-xs);
+        line-height: 18px;
+    }
+
+    .pattern-group-p-payment .tbo-kp-not .tbo-kp-u {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 10px;
+    }
+
+    .pattern-group-p-payment .tbo-kp-not .tbo-kp-u > span {
+        display: contents;
+    }
+
+    .pattern-group-p-payment .tbo-kp-not .tbo-kp-u b {
+        flex: 1 1 0;
+        min-width: 0;
+        font-size: var(--tb-fs-lg);
+        line-height: 20px;
+    }
+
+    .pattern-group-p-payment .tbo-kp-not .tbo-kp-u small {
+        flex: 0 0 100%;
+        margin-top: 0;
+        color: var(--tb-gri-koyu);
+        font-size: var(--tb-fs-xs);
+        line-height: 18px;
+    }
+
+    .pattern-group-p-payment .tbo-kp-not .tbo-kp-u strong {
+        font-weight: 500;
+    }
+
+    .pattern-group-p-payment .tbo-kp-not .tbo-kp-y {
+        margin-top: 12px;
+        color: var(--tb-yazi-2);
+        font-size: var(--tb-fs-xs);
+        line-height: 18px;
+    }
+
+    .pattern-group-p-payment .tbo-kp-l {
+        grid-auto-flow: row;
+        gap: 10px;
+    }
+
+    .pattern-group-p-payment .tbo-kp-l button {
+        padding-right: 44px;
+    }
+
+    .pattern-group-p-payment .tbo-kp-l .tbo-kp-b,
+    .pattern-group-p-payment .tbo-kp-l .is-one .tbo-kp-b {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--tb-gri);
+        font-size: 0;
+        transform: translateY(-50%);
+    }
+
+    .pattern-group-p-payment .tbo-kp-l .is-one .tbo-kp-b {
+        color: var(--tb-yesil);
+    }
+
+    .pattern-group-p-payment .tbo-kp-l .tbo-kp-b svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* Kart alanı */
+.pattern-group-p-payment .tbo-kf-w {
+    position: relative;
+}
+
+/* Numara kalın ve aralıklı; gizliyken üstüne gelen yazı aynı ölçüde. 16 hane alana sığsın: 1200 px altında 16 px, üstünde 18 px */
+.pattern-group-p-payment .credit-card-form .tbo-kf-w :is(.form-control, .tbo-kf-m) {
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Kart örneği yandayken alanlar geniş sütunu alır */
+@media (min-width: 1200px) {
+    .pattern-group-p-payment .credit-card-form .tbo-kf-w :is(.form-control, .tbo-kf-m) {
+        font-size: var(--tb-fs-3xl);
+        letter-spacing: .08em;
+    }
+
+    .pattern-group-p-payment .credit-card-form > .row > .col-md-6:first-child {
+        flex-basis: 60%;
+        max-width: 60%;
+    }
+
+    .pattern-group-p-payment .credit-card-form > .row > .col-md-6:nth-child(2) {
+        flex-basis: 40%;
+        max-width: 40%;
+    }
+}
+
+.pattern-group-p-payment .tbo-kf-w .form-control {
+    padding-right: 70px;
+}
+
+.pattern-group-p-payment .tbo-kf-w .form-control::placeholder {
+    font-weight: 400;
+}
+
+.pattern-group-p-payment .credit-card-form .form-control {
+    height: 60px;
+    font-size: var(--tb-fs-2xl);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.pattern-group-p-payment .credit-card-form .form-control::placeholder {
+    color: var(--tb-gri-acik);
+    font-weight: 400;
+}
+
+/* Alan adları küçük ve sakin, girilen değer belirgin */
+.pattern-group-p-payment .credit-card-form .form-group > label {
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+}
+
+/* Alandan çıkınca numara gizlenir, yalnız son dört hane okunur; alanın değeri değişmez */
+.pattern-group-p-payment .tbo-kf-w.is-gizli .form-control {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.pattern-group-p-payment .tbo-kf-m {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    display: none;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.pattern-group-p-payment .tbo-kf-w.is-gizli .tbo-kf-m {
+    display: block;
+}
+
+/* Güvenlik kodu alanda ve kart örneğinde nokta olarak görünür */
+.pattern-group-p-payment .credit-card-form :is(input[name="card_code"], .jp-card-cvc) {
+    -webkit-text-security: disc;
+}
+
+/* Kart markası: iyzico'nun ödeme eklentisindeki resmî logolar */
+.pattern-group-p-payment .tbo-kf-b {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    box-sizing: border-box;
+    width: 50px;
+    height: 32px;
+    border: 1px solid var(--tb-cizgi);
+    border-radius: 6px;
+    background: var(--tb-beyaz) center / 38px 20px no-repeat;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.pattern-group-p-payment .tbo-kf-b svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.pattern-group-p-payment .tbo-kf-b[data-tur="visa"] {
+    background-image: url(images/kart-visa.webp);
+    background-size: 38px auto;
+}
+
+.pattern-group-p-payment .tbo-kf-b[data-tur="master"] {
+    background-image: url(images/kart-mastercard.webp);
+    background-size: 34px auto;
+}
+
+.pattern-group-p-payment .tbo-kf-b[data-tur="amex"] {
+    background-image: url(images/kart-american-express.webp);
+    background-size: cover;
+}
+
+.pattern-group-p-payment .tbo-kf-b[data-tur="troy"] {
+    background-image: url(images/kart-troy.webp);
+    background-size: 40px auto;
+}
+
+.pattern-group-p-payment .credit-card-form .is-err .form-control {
+    border-color: var(--tb-kirmizi);
+    box-shadow: 0 0 0 3px rgba(217, 45, 32, .08);
+}
+
+.pattern-group-p-payment .credit-card-form .tbo-kf-e {
+    display: block;
+    margin-top: 5px;
+    color: var(--tb-kirmizi-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 16px;
+}
+
+.pattern-group-p-payment .credit-card-form .tbo-kf-e:empty {
+    display: none;
+}
+
+/* Kart örneği (platformun kart eklentisi): koyu lacivert, Türkçe etiket, gerçek kart logosu */
+.pattern-group-p-payment .credit-card-wrapper .jp-card {
+    font-family: inherit;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card :is(.jp-card-front, .jp-card-back) {
+    border-radius: 16px;
+    background: linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, .05) 58%), linear-gradient(150deg, #24385B, #14213A 65%);
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card :is(.jp-card-front, .jp-card-back)::before {
+    display: none;
+}
+
+/* Doğru girilen kart alanı: açık yeşil zemin, koyu yeşil çerçeve, onay işareti */
+.pattern-group-p-payment .credit-card-form .form-group {
+    position: relative;
+}
+
+/* Doğru doldurulan alan sakin kalır: beyaz zemin, sağda yeşil onay işareti yeter */
+.pattern-group-p-payment .credit-card-form .form-group.is-ok .form-control {
+    border-color: var(--tb-cizgi-koyu);
+    background-color: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .credit-card-form .form-group.is-ok::after {
+    content: "";
+    position: absolute;
+    top: 47px;
+    right: 14px;
+    width: 20px;
+    height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23067647' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+}
+
+/* Kart numarasında sağ uçta marka logosu durur, işaret onun soluna geçer */
+.pattern-group-p-payment .credit-card-form .form-group.is-ok:has(.tbo-kf-b)::after {
+    right: 76px;
+}
+
+/* Tarayıcının otomatik doldurma mavisi yerine sitenin kendi zemini */
+.pattern-group-p-payment .credit-card-form .form-control:-webkit-autofill {
+    box-shadow: inset 0 0 0 60px var(--tb-beyaz);
+    -webkit-text-fill-color: var(--tb-yazi);
+}
+
+/* En dar ekranda harf aralığı, kenar boşluğu ve marka kutusu küçülür */
+@media (max-width: 359.98px) {
+    .pattern-group-p-payment .credit-card-form .tbo-kf-w :is(.form-control, .tbo-kf-m) {
+        letter-spacing: 0;
+    }
+
+    .pattern-group-p-payment .credit-card-form .tbo-kf-w .form-control {
+        padding: 0 58px 0 10px;
+    }
+
+    .pattern-group-p-payment .credit-card-form .tbo-kf-w .tbo-kf-m {
+        left: 11px;
+    }
+
+    .pattern-group-p-payment .credit-card-form .tbo-kf-w .tbo-kf-b {
+        right: 8px;
+        width: 44px;
+        background-size: 34px 18px;
+    }
+
+    .pattern-group-p-payment .credit-card-form .form-group.is-ok:has(.tbo-kf-b)::after {
+        right: 62px;
+    }
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-lower {
+    right: 24px;
+    bottom: 22px;
+    left: 24px;
+    width: auto;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-lower::before {
+    content: "KART SAHİBİ";
+    position: absolute;
+    bottom: 22px;
+    color: rgba(255, 255, 255, .7);
+    font-size: 10px;
+    letter-spacing: .06em;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-shiny {
+    width: 46px;
+    height: 34px;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2046%2034%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23EBD9A8%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23CDB06E%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23E3CC92%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2246%22%20height%3D%2234%22%20rx%3D%226%22%20fill%3D%22url(%23a)%22%2F%3E%3Cpath%20d%3D%22M0%2011.5h15M0%2022.5h15M31%2011.5h15M31%2022.5h15M15%200v34M31%200v34M15%2017h16%22%20fill%3D%22none%22%20stroke%3D%22%238C7238%22%20stroke-opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-shiny::before {
+    top: 5px;
+    left: 54px;
+    width: 24px;
+    height: 24px;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7%209.5a6%206%200%200%201%200%205M10.5%207.5a10%2010%200%200%201%200%209M14%205.5a14%2014%200%200%201%200%2013%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card :is(.jp-card-front, .jp-card-back) .jp-card-display {
+    opacity: 1;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-lower .jp-card-number {
+    margin: 24px 0 48px;
+    font-family: inherit;
+    font-size: 23px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .06em;
+    white-space: nowrap;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-lower .jp-card-name {
+    width: 200px;
+    max-height: 18px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 18px;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+}
+
+/* Ad yazılmadan platform "-" basar; yerine örnek yazı görünür */
+.pattern-group-p-payment .credit-card-form:has(input[name="card_holder"]:placeholder-shown) .jp-card .jp-card-front .jp-card-lower .jp-card-name {
+    font-size: 0;
+}
+
+.pattern-group-p-payment .credit-card-form:has(input[name="card_holder"]:placeholder-shown) .jp-card .jp-card-front .jp-card-lower .jp-card-name::before {
+    content: "Ad Soyad";
+    font-size: 15px;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-lower .jp-card-expiry {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    float: none;
+    width: auto;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 18px;
+    text-align: right;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-lower .jp-card-expiry::before {
+    content: "SON KULLANMA";
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, .7);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: .06em;
+    line-height: 10px;
+    opacity: 1;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-lower .jp-card-expiry::after,
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-back .jp-card-shiny {
+    display: none;
+}
+
+/* Kart türü tanınınca gerçek logo (numara alanındakiyle aynı görseller) */
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-logo {
+    top: 20px;
+    right: 24px;
+    width: 54px;
+    height: 34px;
+    margin: 0;
+    border: 0;
+    border-radius: 6px;
+    background: #FFF center / 42px auto no-repeat;
+    box-shadow: none;
+    font-size: 0;
+    text-shadow: none;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-logo::before,
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-logo::after {
+    display: none;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-logo.jp-card-visa {
+    background-image: url("images/kart-visa.webp");
+    background-size: 40px auto;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-logo.jp-card-mastercard {
+    background-image: url("images/kart-mastercard.webp");
+    background-size: 36px auto;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-logo.jp-card-amex {
+    background-image: url("images/kart-american-express.webp");
+    background-size: cover;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-front .jp-card-logo.jp-card-troy {
+    background-image: url("images/kart-troy.webp");
+    background-size: 42px auto;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-back .jp-card-bar {
+    background: #0A1122;
+}
+
+.pattern-group-p-payment .credit-card-wrapper .jp-card .jp-card-back::after {
+    border-radius: 4px;
+    opacity: .9;
+}
+
+.pattern-group-p-payment .tbo-kf-tk {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--tb-mavi-zemin);
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-sm);
+    line-height: 20px;
+}
+
+.pattern-group-p-payment .tbo-kf-tk .ic {
+    flex: 0 0 auto;
+    color: var(--tb-mavi);
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+}
+
+.pattern-group-p-payment .credit-card-form:has(.cc-installments:not(.d-none)) .tbo-kf-tk {
+    display: none;
+}
+
+/* Taksit seçenekleri: platform satırları, seçilebilir kutular */
+.pattern-group-p-payment .cc-installments {
+    margin-bottom: 8px;
+}
+
+.pattern-group-p-payment .cc-installments .head {
+    padding: 0 14px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--tb-gri);
+    font-size: var(--tb-fs-xs);
+}
+
+.pattern-group-p-payment .cc-installments .head .title {
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+}
+
+.pattern-group-p-payment .cc-installments .methods {
+    display: grid;
+    gap: 6px;
+}
+
+.pattern-group-p-payment :is(.cc-installments .methods, .door-payment-methods) .method {
+    min-height: 46px;
+    padding: 6px 14px;
+    border: 1px solid var(--tb-cizgi);
+    border-radius: 10px;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-md);
+    font-variant-numeric: tabular-nums;
+    transition: border-color .15s, background-color .15s;
+}
+
+.pattern-group-p-payment :is(.cc-installments .methods, .door-payment-methods) .method:hover {
+    border-color: var(--tb-mor);
+    background: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment :is(.cc-installments .methods, .door-payment-methods) .method:has(input:checked) {
+    border-color: var(--tb-mor);
+    background: var(--tb-mor-zemin);
+    color: var(--tb-yazi);
+    font-weight: 400;
+}
+
+.pattern-group-p-payment :is(.cc-installments .methods, .door-payment-methods) .method .checkbox {
+    margin-left: 0;
+}
+
+.pattern-group-p-payment :is(.cc-installments .methods, .door-payment-methods) .method .form-check-input {
+    width: 18px;
+    height: 18px;
+    margin: 0 10px 0 0;
+    accent-color: var(--tb-mor);
+}
+
+.pattern-group-p-payment :is(.cc-installments .methods, .door-payment-methods) .method .form-check {
+    margin: 0;
+}
+
+.pattern-group-p-payment .cc-installments .method .name {
+    gap: 8px;
+}
+
+.pattern-group-p-payment .cc-installments :is(.head, .method) :is(.price-1, .price-2) {
+    padding: 0;
+    text-align: right;
+}
+
+.pattern-group-p-payment .cc-installments .method .price-2 {
+    font-weight: 500;
+}
+
+.pattern-group-p-payment .door-payment-methods {
+    display: grid;
+    gap: 6px;
+    margin: 14px 0 8px;
+}
+
+.pattern-group-p-payment .door-payment-methods .title {
+    margin: 0 0 4px;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-md);
+}
+
+.pattern-group-p-payment .payment-method-form .alert.alert-success {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--tb-yesil-zemin);
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+    line-height: 20px;
+}
+
+.pattern-group-p-payment .payment-method-form .alert.alert-success b {
+    color: var(--tb-yesil);
+    font-weight: 600;
+}
+
+.pattern-group-p-payment .tbo-tk-vf {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--tb-yesil-zemin);
+    color: var(--tb-yesil);
+    font-size: var(--tb-fs-3xs);
+    font-style: normal;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .pattern-group-p-payment .payment-form-methods {
+        padding: 12px 14px 6px;
+    }
+
+    /* Dört ve daha çok yöntem telefonda iki sütun: adlar tek satıra sığar */
+    .pattern-group-p-payment .payment-form-methods .nav-tabs:has(.nav-item:nth-child(4)) {
+        gap: 20px;
+        margin: 6px 0 20px;
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* İki sırada rozet üstteki karta binmesin: adın altında, kartın içinde durur */
+    .pattern-group-p-payment .payment-form-methods .nav-tabs:has(.nav-item:nth-child(4)) .nav-link em {
+        position: static;
+        transform: none;
+    }
+
+    .pattern-group-p-payment .payment-form-methods .nav-tabs:has(.nav-item:nth-child(4)) .nav-link {
+        height: 68px;
+    }
+
+    /* Rozet adın altına iner */
+    .pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.is-yan {
+        gap: 2px 4px;
+    }
+
+    .pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.is-yan .ic {
+        width: clamp(28px, 9vw, 34px);
+        height: clamp(28px, 9vw, 34px);
+    }
+
+    .pattern-group-p-payment .payment-form-methods .nav-tabs .nav-link.is-yan:has(em) {
+        flex-wrap: wrap;
+        align-content: center;
+    }
+
+    .pattern-group-p-payment .credit-card-wrapper {
+        display: none;
+    }
+
+    .pattern-group-p-payment .cc-installments :is(.head, .method) :is(.price-1, .price-2) {
+        min-width: 88px;
+    }
+}
+
+/* Havale / EFT hesap bilgisi */
+.pattern-group-p-payment table[data-tbo-hesap] {
+    margin: 0;
+    border: 0;
+    font-size: var(--tb-fs-md);
+}
+
+.pattern-group-p-payment table[data-tbo-hesap] thead {
+    display: none;
+}
+
+.pattern-group-p-payment table[data-tbo-hesap] tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 20px;
+    margin-bottom: 10px;
+    padding: 16px;
+    border: 1px solid var(--tb-cizgi);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment table[data-tbo-hesap] td {
+    padding: 0;
+    border: 0;
+    color: var(--tb-yazi);
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.pattern-group-p-payment table[data-tbo-hesap] td:has(.tbo-iban) {
+    color: var(--tb-mavi);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.pattern-group-p-payment table[data-tbo-hesap] td::before {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--tb-gri);
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+    line-height: 16px;
+    content: attr(data-ad);
+}
+
+.pattern-group-p-payment .tbo-iban {
+    display: block;
+    height: 36px;
+    margin-top: 8px;
+    padding: 0 14px;
+    border: 1px solid var(--tb-marka);
+    border-radius: 8px;
+    background: var(--tb-beyaz);
+    color: var(--tb-marka);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+    transition: background-color .15s, color .15s, border-color .15s;
+}
+
+.pattern-group-p-payment .tbo-iban:hover {
+    background: var(--tb-marka-zemin);
+}
+
+.pattern-group-p-payment .tbo-iban.is-ok {
+    border-color: var(--tb-yesil);
+    color: var(--tb-yesil);
+}
+
+.payment-method-form .alert.alert-light {
+    margin: 0;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--tb-mavi-zemin);
+    font-size: var(--tb-fs-md);
+    line-height: 20px;
+}
+
+.payment-method-form .alert.alert-light a {
+    color: var(--tb-mavi);
+    font-weight: 400;
+}
+
+@media (max-width: 575.98px) {
+    .pattern-group-p-payment table[data-tbo-hesap] tbody tr {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+
+/* Sözleşme onayı özet kartının devamıdır: yalnız yan kenarları çizilir */
+.pattern-group-p-payment .tbo-sz {
+    padding: 0 20px 12px;
+    border: solid var(--tb-sp-cizgi);
+    border-width: 0 1px;
+    background: var(--tb-beyaz);
+    font-size: var(--tb-fs-md);
+}
+
+@media (max-width: 575.98px) {
+    .pattern-group-p-payment .shipment-methods .method {
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .pattern-group-p-payment .shipment-methods .method .name {
+        gap: 6px;
+    }
+
+    .pattern-group-p-payment .shipment-methods .method .image img {
+        width: 48px;
+    }
+}
+
+@media (max-width: 991px) {
+    .tb-so {
+        margin-bottom: 24px;
+    }
+
+    .pattern-group-p-payment.tb-od-grup .p-g-mod-t-41 .p-g-mod-body {
+        padding: var(--tb-aralik) 0 0;
+    }
+
+    .pattern-group-p-payment .tbo-sz {
+        padding: 14px;
+        border-width: 1px;
+        border-radius: 14px;
+    }
+}
+
+.pattern-group-p-payment .tbo-sz .form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+}
+
+.pattern-group-p-payment .tbo-sz .form-check label {
+    margin: 0;
+    font-size: var(--tb-fs-2xs);
+    line-height: 1.5;
+}
+
+.pattern-group-p-payment .tbo-sz a {
+    color: var(--tb-sp-marka);
+    font-weight: 400;
+    text-decoration: underline;
+}
+
+/* Uyarı yalnız işaretlenmeyen kutuyu boyar; altındaki yazılar aynı kalır */
+.pattern-group-p-payment .tbo-sz.is-uyari .tbo-sz-kutu {
+    border-color: var(--tb-kirmizi);
+    background: var(--tb-kirmizi-zemin);
+    animation: tbo-salla .35s;
+}
+
+/* Belirgin sözleşme kutusu */
+.pattern-group-p-payment .tbo-sz .tbo-sz-kutu {
+    padding: 14px;
+    border: 1px solid var(--tb-cizgi-koyu);
+    border-radius: 12px;
+    background: var(--tb-marka-zemin);
+}
+
+.pattern-group-p-payment .tbo-sz .tbo-sz-kutu:has(:checked) {
+    border-color: var(--tb-yesil);
+    background: var(--tb-yesil-zemin);
+}
+
+.pattern-group-p-payment .tbo-sz .tbo-sz-kutu :checked {
+    accent-color: var(--tb-yesil);
+}
+
+/* Aydınlatma satırı: formun altında küçük ve sakin */
+.pattern-group-p-payment .tbo-kv {
+    margin: 12px 0 0;
+    color: var(--tb-gri);
+    font-size: var(--tb-fs-2xs);
+    line-height: 16px;
+    text-align: justify;
+}
+
+.pattern-group-p-payment .tbo-kv a {
+    color: var(--tb-sp-marka);
+    text-decoration: underline;
+}
+
+.pattern-group-p-payment .tbo-sz-kv {
+    margin: 12px 0 0;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-2xs);
+    line-height: 1.5;
+    text-align: justify;
+}
+
+.pattern-group-p-payment .tbo-sz .tbo-sz-kv :is(a, b) {
+    color: var(--tb-yazi);
+    font-weight: 500;
+}
+
+/* Aydınlatma kutusu platform için formda kalır, görünmez (ana kutuyla scripts.js eşler) */
+.pattern-group-p-payment .tbo-sz .tbo-sz-gizli {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-sz-not {
+    margin-top: 6px;
+    color: var(--tb-kirmizi-koyu);
+    font-size: var(--tb-fs-xs);
+}
+
+/* ---------- Sözleşmeler ve formlar (moduller/odeme/tb_sozlesmeler.twig) ---------- */
+/* İlk kutu sipariş ve cayma özeti, sonraki ikisi sözleşmeler */
+.pattern-group-p-payment .tbo-sf {
+    margin-top: var(--tb-aralik);
+    padding: clamp(20px, 2.4vw, 24px);
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 14px;
+    background: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .tbo-sf h2 {
+    margin: 0 0 4px;
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.pattern-group-p-payment .tbo-sf .tbo-sf-a {
+    margin: 0 0 6px;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.pattern-group-p-payment .tbo-sf .tbo-sf-b table {
+    display: block;
+    overflow-x: auto;
+}
+
+.pattern-group-p-payment .tbo-sf .tbo-sf-l {
+    display: grid;
+    margin-top: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 24px;
+}
+
+.pattern-group-p-payment .tbo-sf details + details {
+    border-top: 1px solid var(--tb-sp-cizgi);
+}
+
+.pattern-group-p-payment .tbo-sf details {
+    position: relative;
+}
+
+.pattern-group-p-payment .tbo-sf summary {
+    min-height: 44px;
+    color: var(--tb-yazi-2);
+}
+
+/* Sayfadaki kutu okuma önizlemesidir; Yön. m.6/1'deki 12 punto (16 px) "Tam ekran aç" penceresinde sağlanır */
+.pattern-group-p-payment .tbo-sf .tbo-sf-b {
+    height: 220px;
+    overflow: auto;
+    padding: 12px 14px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 10px;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 19px;
+    scrollbar-color: var(--tb-cizgi-koyu) transparent;
+    scrollbar-width: thin;
+}
+
+.pattern-group-p-payment .tbo-sf .tbo-sf-b :is(h1, h2, h3, h4) {
+    margin: 10px 0 2px;
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.pattern-group-p-payment .tbo-sf .tbo-sf-b :is(p, li, td, th, .payment-agreement-text) {
+    font-size: inherit;
+}
+
+.pattern-group-p-payment .tbo-sf .tbo-sf-b p {
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+/* Başlığın sağındaki bağlantılar */
+.pattern-group-p-payment .tbo-sf .tbo-sf-s {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    gap: 14px;
+}
+
+.pattern-group-p-payment .tbo-sf .tbo-sf-s :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-fs-xs);
+    text-decoration: underline;
+}
+
+/* ---------- Kapıda ödeme kontrol penceresi (bilgiler/odeme.twig): telefonda alttan, bilgisayarda ortada ---------- */
+.tbo-ko {
+    width: 480px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 18px 20px 20px;
+    border: 0;
+    border-radius: 16px;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.tbo-ko::backdrop {
+    background: rgba(20, 26, 36, .55);
+}
+
+.tbo-ko .tbo-ko-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tbo-ko .tbo-ko-h h3 {
+    margin: 0;
+    font-size: var(--tb-fs-lg);
+    font-weight: 500;
+}
+
+.tbo-ko .tbo-ko-h button {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tb-zemin-2);
+    font-size: 22px;
+    line-height: 36px;
+}
+
+.tbo-ko .tbo-ko-e {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 14px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--tb-turuncu-zemin);
+    color: var(--tb-gri-koyu);
+}
+
+.tbo-ko .tbo-ko-e img {
+    flex: 0 0 auto;
+    width: 88px;
+    height: 88px;
+}
+
+.tbo-ko .tbo-ko-e p {
+    margin: 0;
+}
+
+.tbo-ko .tbo-ko-e b {
+    display: block;
+    color: var(--tb-marka);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+}
+
+.tbo-ko ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tbo-ko li {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: var(--tb-gri-koyu);
+}
+
+.tbo-ko li .ic {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    border-radius: 50%;
+    background: var(--tb-ik-z);
+    color: var(--tb-ik);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tbo-ko li b {
+    display: block;
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+}
+
+.tbo-ko .tbo-ko-tl {
+    white-space: nowrap;
+}
+
+.tbo-ko a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.tbo-ko .tbo-ko-alt {
+    position: sticky;
+    bottom: -20px;
+    margin: 0 -20px -20px;
+    padding: 12px 20px 20px;
+    border-top: 1px solid var(--tb-cizgi);
+    background: var(--tb-beyaz);
+}
+
+.tbo-ko .tbo-ko-t {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 10px;
+    font-size: var(--tb-fs-md);
+}
+
+.tbo-ko .tbo-ko-t b {
+    color: var(--tb-marka);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 600;
+}
+
+.tbo-ko .tbo-ko-c {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--tb-cizgi);
+    border-radius: 12px;
+    background: var(--tb-zemin);
+    cursor: pointer;
+}
+
+.tbo-ko .tbo-ko-c input {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--tb-marka);
+}
+
+.tbo-ko .tbo-ko-y {
+    margin: 10px 0 14px;
+    color: var(--tb-gri);
+    font-size: 11px;
+    line-height: 16px;
+}
+
+.tbo-ko .tbo-ko-d {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.tbo-ko .tbo-ko-d button {
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--tb-cizgi-koyu);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+}
+
+.tbo-ko .tbo-ko-d .is-ana {
+    border-color: transparent;
+    background: var(--tb-marka);
+    color: var(--tb-beyaz);
+}
+
+.tbo-ko .tbo-ko-d .is-ana:disabled {
+    opacity: .45;
+}
+
+/* Kart reddedildi penceresi (aynı kutu, seçenek listesi) */
+.tbo-hr p {
+    margin: 10px 0 0;
+    font-size: var(--tb-fs-md);
+    line-height: 20px;
+}
+
+.tbo-hr .tbo-hr-m {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--tb-kirmizi-zemin);
+    color: var(--tb-kirmizi-koyu);
+}
+
+.tbo-hr .tbo-hr-l {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.tbo-hr .tbo-hr-l button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 14px;
+    border: 1px solid var(--tb-cizgi-koyu);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    color: var(--tb-yazi);
+    text-align: left;
+}
+
+.tbo-hr .tbo-hr-l button:hover {
+    border-color: var(--tb-marka);
+}
+
+.tbo-hr .tbo-hr-l .ic {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--tb-marka);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tbo-hr .tbo-hr-l b {
+    display: block;
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+}
+
+.tbo-hr .tbo-hr-l small {
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+}
+
+@media (max-width: 575.98px) {
+    .tbo-ko {
+        width: 100%;
+        max-width: 100%;
+        margin: auto 0 0;
+        padding: 16px 14px calc(14px + env(safe-area-inset-bottom));
+        border-radius: 18px 18px 0 0;
+    }
+
+    .tbo-ko .tbo-ko-alt {
+        bottom: calc(-14px - env(safe-area-inset-bottom));
+        margin: 0 -14px calc(-14px - env(safe-area-inset-bottom));
+        padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+    }
+}
+
+/* ---------- Sipariş onayı ---------- */
+.pattern-group-p-payment .tbo-on {
+    align-items: stretch;
+    gap: 20px;
+    margin: 0 0 24px;
+    padding: 28px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 20px;
+    background: linear-gradient(180deg, var(--tb-yesil-zemin) 0, var(--tb-beyaz) 170px);
+    text-align: left;
+}
+
+.pattern-group-p-payment .tbo-on-b {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Bilgisayarda solda ödeme ve teslimat, sağda sipariş bilgileri; telefonda bilgiler önce */
+.pattern-group-p-payment .tbo-on-g {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+@media (min-width: 992px) {
+    .pattern-group-p-payment .tbo-on-g {
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+
+    .pattern-group-p-payment .tbo-on-k {
+        order: 2;
+    }
+}
+
+.pattern-group-p-payment .tbo-on-k {
+    padding: 18px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 14px;
+    background: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .tbo-on-k h2 {
+    margin: 0 0 12px;
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    line-height: 24px;
+}
+
+/* Alışverişe devam kartları */
+.pattern-group-p-payment .tbo-on-f {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+}
+
+.pattern-group-p-payment .tbo-on-f a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    transition: border-color .15s, transform .15s;
+}
+
+.pattern-group-p-payment .tbo-on-f a:hover {
+    border-color: var(--tb-ik);
+    transform: translateY(-2px);
+}
+
+.pattern-group-p-payment .tbo-on-f .ic {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    padding: 9px;
+    border-radius: 10px;
+    background: var(--tb-ik-z);
+    color: var(--tb-ik);
+}
+
+.pattern-group-p-payment .tbo-on-f b {
+    display: block;
+    color: var(--tb-yazi-2);
+    font-size: var(--tb-fs-md);
+    font-weight: 500;
+    line-height: 19px;
+}
+
+.pattern-group-p-payment .tbo-on-f small {
+    display: block;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 17px;
+}
+
+.pattern-group-p-payment .tbo-on-i {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--tb-yesil);
+    box-shadow:  0 0 0 6px var(--tb-yesil-dolgu);
+    color: var(--tb-beyaz);
+    animation: tbo-belir .45s ease-out;
+}
+
+.pattern-group-p-payment .tbo-on-i svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 3;
+    stroke-dasharray: 24;
+    animation: tbo-ciz .5s ease-out .25s backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pattern-group-p-payment .tbo-on-i,
+    .pattern-group-p-payment .tbo-on-i svg {
+        animation: none;
+    }
+}
+.pattern-group-p-payment .tbo-on h1 {
+    margin: 0 0 6px;
+    font-size: var(--tb-fs-7xl);
+    font-weight: 500;
+    line-height: 32px;
+}
+
+.pattern-group-p-payment .tbo-on-a {
+    margin: 0;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-lg);
+    line-height: 22px;
+}
+
+.pattern-group-p-payment .tbo-on-no {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    padding: 10px 12px;
+    border: 1px dashed var(--tb-turuncu-cizgi);
+    border-radius: 14px;
+    background: var(--tb-marka-zemin);
+}
+
+/* Etiket kendi satırında, altında numara ve kopyala düğmesi */
+.pattern-group-p-payment .tbo-on-no > span {
+    flex: 1 0 100%;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+}
+
+.pattern-group-p-payment .tbo-on-no b {
+    font-size: var(--tb-fs-3xl);
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+.pattern-group-p-payment .tbo-on-no button {
+    display: inline-flex;
+    margin-left: auto;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 18px;
+    background: var(--tb-beyaz);
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-xs);
+    font-weight: 400;
+}
+
+.pattern-group-p-payment .tbo-on-no button.is-ok {
+    border-color: var(--tb-yesil-acik);
+    color: var(--tb-sp-yesil);
+}
+
+.pattern-group-p-payment .tbo-on-no button svg {
+    width: 15px;
+    height: 15px;
+}
+
+.pattern-group-p-payment .tbo-on-tt {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 14px 0 0;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-md);
+}
+
+.pattern-group-p-payment .tbo-on-tt b {
+    color: var(--tb-sp-marka);
+    font-size: var(--tb-fs-3xl);
+    font-weight: 600;
+}
+
+.pattern-group-p-payment .tbo-on .tb-ty {
+    margin: 0;
+}
+
+.pattern-group-p-payment .tbo-on-od {
+    margin: 0;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--tb-mavi-zemin);
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 19px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.pattern-group-p-payment .tbo-on-d {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.pattern-group-p-payment .tbo-on-d a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1 1 100%;
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: var(--tb-fs-lg);
+    font-weight: 500;
+}
+
+.pattern-group-p-payment .tbo-on-b1 {
+    background: var(--tb-sp-marka-a);
+    color: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .tbo-on-b1:hover {
+    background: var(--tb-marka-koyu);
+    color: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .tbo-on-b2 {
+    border: 1px solid var(--tb-sp-marka);
+    color: var(--tb-sp-marka);
+}
+
+.pattern-group-p-payment .tbo-on-b2:hover {
+    background: var(--tb-marka-zemin);
+    color: var(--tb-sp-marka);
+}
+
+.pattern-group-p-payment .tbo-on-y {
+    margin: 14px 0 0;
+    color: var(--tb-sp-gri);
+    font-size: var(--tb-fs-xs);
+    line-height: 18px;
+}
+
+.pattern-group-p-payment .tbo-on-y a {
+    color: var(--tb-sp-yazi);
+    font-weight: 400;
+    text-decoration: underline;
+}
+
+/* Onay kartının kendi çerçevesi var; modülün dış çerçevesi çizilmez */
+.pattern-group-p-payment .p-g-mod-base-content:has(.tbo-on) {
+    border: 0;
+}
+
+/* Ödeme bilgisi, teslimat yolu ve üyelik alt alta */
+.pattern-group-p-payment .tbo-on-s {
+    display: grid;
+    gap: 16px;
+}
+
+/* Sipariş özeti (platform modülü T83): kart, tablo ve adresler */
+.pattern-group-p-payment .p-g-mod-t-83 {
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 14px;
+    background: var(--tb-beyaz);
+}
+
+.pattern-group-p-payment .p-g-mod-t-83 .p-g-m-h-i-title {
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+}
+
+/* Tablo içerik genişliğine göre büyümesin (320 px) */
+.pattern-group-p-payment .order-summary-v2 :is(.table-order-v2, .table-order-v2 tbody) {
+    display: block;
+}
+
+.pattern-group-p-payment .order-summary-v2 .table-order-v2 tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--tb-sp-cizgi);
+}
+
+.pattern-group-p-payment .order-summary-v2 .table-order-v2 td {
+    width: auto;
+    padding: 0;
+    border: 0;
+}
+
+.pattern-group-p-payment .order-summary-v2 .table-order-v2 .td-product {
+    flex: 999 1 220px;
+    min-width: 0;
+}
+
+/* Adet ve tutar: yanda dar, alta inince satırı doldurur */
+.pattern-group-p-payment .order-summary-v2 .table-order-v2 .td-product + td {
+    flex: 1 0 auto;
+}
+
+.pattern-group-p-payment .order-summary-v2 .td-product .p-info {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+}
+
+.pattern-group-p-payment .order-summary-v2 .table-order-v2 .info {
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+}
+
+.pattern-group-p-payment .order-summary-v2 .product .name {
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+}
+
+.pattern-group-p-payment .order-summary-v2 .info .title {
+    color: var(--tb-sp-yazi);
+    font-size: var(--tb-fs-lg);
+    font-weight: 500;
+}
+
+.pattern-group-p-payment .order-summary-v2 .info .item {
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-sm);
+    overflow-wrap: anywhere;
+}
+
+.pattern-group-p-payment .order-summary-v2 :is(.final-price, .table-footer .final) {
+    color: var(--tb-marka);
+    font-weight: 600;
+}
+
+/* Birim fiyat: üstü çizili eski fiyat yalnız satır toplamında */
+.pattern-group-p-payment .order-summary-v2 .table-order-v2 .info .price .value .old-price {
+    text-decoration: none;
+}
+
+.pattern-group-p-payment .tbo-on-ep {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 12px 0 16px;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 19px;
+}
+
+.pattern-group-p-payment .tbo-on-ep b {
+    color: var(--tb-yazi);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.pattern-group-p-payment .tbo-on-od :is(p, li) a {
+    color: var(--tb-marka);
+    text-decoration: underline;
+}
+
+.pattern-group-p-payment .tbo-on-od table[data-tbo-hesap] {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+}
+
+.pattern-group-p-payment .tbo-on-od table[data-tbo-hesap] tbody {
+    display: block;
+}
+
+.pattern-group-p-payment .tbo-on-tt[hidden],
+.pattern-group-p-payment .tbo-on-u[hidden],
+.pattern-group-p-payment .tbo-hs[hidden] {
+    display: none;
+}
+
+.pattern-group-p-payment .tbo-on-u {
+    margin: 8px 0 0;
+    padding: 0;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-xs);
+    line-height: 19px;
+    list-style: none;
+}
+
+/* Panelden gelen ödeme açıklamasının başlığı */
+.pattern-group-p-payment .tbo-on-od :is(h2, h3, h4) {
+    margin: 0 0 6px;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-lg);
+    font-weight: 500;
+    line-height: 20px;
+}
+
+/* Misafir siparişinde isteğe bağlı üyelik: bilgiler siparişten, müşteri yalnız şifre yazar */
+.pattern-group-p-payment .tbo-hs {
+    margin: 0;
+    padding: 20px;
+    border: 1px solid var(--tb-sp-cizgi);
+    border-radius: 14px;
+    background: var(--tb-beyaz);
+    text-align: left;
+}
+
+.pattern-group-p-payment .tbo-hs h2 {
+    margin: 0 0 4px;
+    font-size: var(--tb-fs-2xl);
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.pattern-group-p-payment .tbo-hs p {
+    margin: 0 0 14px;
+    color: var(--tb-gri-koyu);
+    font-size: var(--tb-fs-md);
+    line-height: 20px;
+}
+
+.pattern-group-p-payment .tbo-hs p b {
+    color: var(--tb-yazi);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.pattern-group-p-payment .tbo-hs-g {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.pattern-group-p-payment .tbo-hs-g label {
+    margin: 0;
+    font-size: var(--tb-fs-md);
+}
+
+.pattern-group-p-payment .tbo-hs-g .form-control {
+    margin-top: 6px;
+}
+
+.pattern-group-p-payment .tbo-hs-k {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 14px 0;
+    font-size: var(--tb-fs-md);
+    line-height: 20px;
+}
+
+.pattern-group-p-payment .tbo-hs-k input {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--tb-marka);
+}
+
+.pattern-group-p-payment .tbo-hs-k a {
+    color: var(--tb-marka);
+    text-decoration: underline;
+}
+
+.pattern-group-p-payment .tbo-hs .btn {
+    width: 100%;
+    height: 48px;
+    border: 1px solid var(--tb-marka);
+    border-radius: 12px;
+    background: var(--tb-beyaz);
+    color: var(--tb-marka);
+    font-size: var(--tb-fs-lg);
+    font-weight: 500;
+}
+
+.pattern-group-p-payment .tbo-hs .btn:hover {
+    background: var(--tb-marka-zemin);
+}
+
+.pattern-group-p-payment .tbo-hs small {
+    display: block;
+    margin-top: 8px;
+    color: var(--tb-gri);
+    font-size: var(--tb-fs-xs);
+    text-align: center;
+}
+
+@media (max-width: 575.98px) {
+    .pattern-group-p-payment .tbo-hs-g {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- 991 px ve altı: tek sütun, toplam + düğme alt kenarda sabit ---------- */
+@media (max-width: 991.98px) {
+    .pattern-group-p-cart,
+    .pattern-group-p-payment {
+        --tb-aralik: 20px;
+    }
+
+    .pattern-group-p-cart:not(.tb-sp-grup) + .tb-sp-grup,
+    .tb-od-grup {
+        padding-top: 8px;
+    }
+
+    .tb-od-grup .p-g-mod-base-content > .p-g-mod-header {
+        padding: clamp(14px, 4.4vw, 16px) clamp(14px, 4.4vw, 16px) 0;
+    }
+
+    .tb-od-grup .p-g-mod-base-content > .p-g-mod-body {
+        padding: clamp(14px, 4.4vw, 16px);
+    }
+
+    .pattern-group-p-payment .tbo-oz {
+        padding: 18px;
+        border-bottom: 1px solid var(--tb-sp-cizgi);
+        border-radius: 14px;
+    }
+
+    .pattern-group-p-payment .tbo-cta-w {
+        position: fixed;
+        height: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1001;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 12px;
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        border: 0;
+        border-top: 1px solid var(--tb-sp-cizgi);
+        border-radius: 0;
+        box-shadow: 0 -6px 16px rgba(16, 24, 40, .08);
+    }
+
+    .pattern-group-p-payment .tbo-cta-t {
+        display: flex;
+        flex: 1 1 0;
+        min-width: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        color: var(--tb-sp-gri);
+        font-size: var(--tb-fs-xs);
+        line-height: 16px;
+    }
+
+    .pattern-group-p-payment .tbo-cta-t span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .pattern-group-p-payment .tbo-cta-t svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        transition: transform .2s;
+    }
+
+    .pattern-group-p-payment .tbo-cta-t[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+    }
+
+    .pattern-group-p-payment .tbo-cta-oz:not([hidden]) {
+        display: block;
+        flex: 1 0 100%;
+        max-height: 50vh;
+        overflow-y: auto;
+        padding-bottom: 8px;
+    }
+
+    .pattern-group-p-payment .tbo-cta-t b {
+        color: var(--tb-sp-marka);
+        font-size: var(--tb-fs-3xl);
+        font-weight: 600;
+        line-height: 24px;
+        white-space: nowrap;
+    }
+
+    /* Tutar çubuğun solunda yazar; düğmede yinelenmez, iade notu Güvenle alışveriş kutusunda durur */
+    .pattern-group-p-payment .tbo-cta-tt {
+        display: none;
+    }
+
+    .pattern-group-p-payment .tbo-cta {
+        flex: 0 0 56%;
+        height: 56px;
+        padding: 0 12px;
+        font-size: var(--tb-fs-lg);
+        white-space: nowrap;
+    }
+}
+
+/* ---------- 767 px ve altı: form sütunları alt alta ---------- */
+@media (max-width: 767.98px) {
+    .pattern-group-p-payment .tbo-tc-ac {
+        margin: 0 0 14px;
+    }
+}
+
+/* ---------- 575 px ve altı ---------- */
+@media (max-width: 575.98px) {
+    .pattern-group-p-payment .tbo-on {
+        padding: 18px 14px;
+    }
+
+    .pattern-group-p-payment .tbo-on-b {
+        gap: 14px;
+    }
+
+    .pattern-group-p-payment .tbo-on h1 {
+        font-size: var(--tb-fs-5xl);
+        line-height: 28px;
+    }
+
+    /* Başlık metni satırı doldurur; kalan alan bilgisi başlık adının yanındadır (adres.twig) */
+    .tb-od-grup .p-g-mod-base-content > .p-g-mod-header .p-g-m-h-i-title {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+    }
+
+    .pattern-group-p-payment .tbo-mb {
+        flex: 1 1 calc(100% - 60px);
+    }
+}
+
+/* ---------- Sade header ve footer (header_odeme.twig / footer_odeme.twig · Blok: Sepet ve Ödeme > Header / Footer, T43) ---------- */
+.tb-oh {
+    border-bottom: 1px solid var(--tb-cizgi);
+    background: var(--tb-beyaz);
+}
+
+.tb-oh .tb-oh-i {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 72px;
+}
+
+/* Logo ölçüsü sepet ve teslimattaki tam header ile aynı: 42 / 32 px yükseklik, 991 px altı 116 px genişlik */
+.tb-oh .tb-oh-logo img {
+    display: block;
+    width: auto;
+    height: 42px;
+}
+
+/* Güven alanı (kalkan · 3D Secure · iyzico): kutular sağdaki yardım düğmeleriyle aynı kuralı paylaşır */
+.tb-oh .tb-oh-gv {
+    margin: 0 auto;
+}
+
+.tb-oh svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tb-oh .tb-oh-gv b {
+    font-weight: inherit;
+    white-space: nowrap;
+}
+
+.tb-oh .tb-oh-gv .is-yesil {
+    border-color: transparent;
+    background: var(--tb-yesil-zemin);
+    color: var(--tb-yesil);
+    font-weight: 500;
+}
+
+@media (max-width: 1199.98px) {
+    .tb-oh .tb-oh-logo img {
+        height: 32px;
+    }
+
+    .tb-oh .tb-oh-gv span:not(.is-yesil) {
+        display: none;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .tb-oh .tb-oh-logo img {
+        width: 116px;
+        height: auto;
+    }
+
+    .tb-oh .tb-oh-yr a span {
+        display: none;
+    }
+}
+
+/* 360 px altında logo ve düğmeler sığar; güven satırı sayfanın altında zaten var */
+@media (max-width: 374.98px) {
+    .tb-oh .tb-oh-gv b {
+        display: none;
+    }
+}
+
+.tb-oh .tb-oh-gv,
+.tb-oh .tb-oh-yr {
+    display: flex;
+    gap: 8px;
+}
+
+.tb-oh .tb-oh-gv span,
+.tb-oh .tb-oh-yr a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--tb-cizgi);
+    border-radius: 10px;
+    color: var(--tb-yazi);
+    font-size: var(--tb-fs-md);
+    font-weight: 400;
+    transition: border-color .15s, background-color .15s;
+}
+
+.tb-oh .tb-oh-yr a:hover {
+    border-color: var(--tb-marka-acik);
+    background: var(--tb-marka-zemin);
+}
+
+.tb-oh .tb-oh-wa svg {
+    color: var(--tb-wa);
+}
+
+.tb-of {
+    margin-top: 24px;
+    padding: 20px 0;
+    border-top: 1px solid var(--tb-cizgi);
+    background: var(--tb-beyaz);
+    font-size: var(--tb-fs-md);
+}
+
+.tb-of .tb-of-i {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
+.tb-of .tb-of-l {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+.tb-of a {
+    color: var(--tb-gri-koyu);
+}
+
+.tb-of a:hover {
+    color: var(--tb-marka);
+}
+
+.tb-of .tb-of-t {
+    color: var(--tb-gri);
+}
+
+/* Banka logoları: bilgisayarda tek satır, bağlantıların altında */
+.tb-of .tb-of-b {
+    order: 1;
+    flex: 1 0 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--tb-cizgi);
+}
+
+.tb-of .tb-of-b span + span {
+    display: none;
+}
+
+.tb-of .tb-of-b img {
+    display: block;
+    width: 700px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+@media (max-width: 767.98px) {
+    .tb-oh .tb-oh-i {
+        min-height: 60px;
+        gap: 8px;
+    }
+
+    /* Logo oranını korur; dar ekranda yer açmak için yardım düğmesi yalnız simge kalır */
+    .tb-oh .tb-oh-logo {
+        flex: 0 0 auto;
+    }
+
+    .tb-oh .tb-oh-gv b {
+        font-size: var(--tb-fs-xs);
+    }
+
+    /* Dar ekranda e-posta düğmesi yer açmak için çıkar; WhatsApp ve telefon kalır */
+    .tb-oh .tb-oh-yr .tb-oh-ep {
+        display: none;
+    }
+
+    .tb-oh .tb-oh-gv span,
+    .tb-oh .tb-oh-yr a {
+        padding: 0 9px;
+    }
+
+    .tb-of {
+        margin-top: 16px;
+        padding: 14px 0;
+    }
+
+    .tb-of .tb-of-i {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .tb-of .tb-of-l {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, auto));
+        justify-content: space-between;
+        gap: 0 12px;
+    }
+
+    .tb-of .tb-of-l a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        font-size: var(--tb-fs-xs);
+        line-height: 16px;
+    }
+
+    .tb-of .tb-of-l a::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--tb-marka);
+    }
+
+    /* Görselin sol yarısı üstte, sağ yarısı altta: logolar iki kat büyük görünür */
+    .tb-of .tb-of-b {
+        order: 0;
+        padding-top: 12px;
+    }
+
+    .tb-of .tb-of-b span,
+    .tb-of .tb-of-b span + span {
+        display: block;
+        overflow: hidden;
+    }
+
+    .tb-of .tb-of-b span + span {
+        margin-top: 4px;
+    }
+
+    .tb-of .tb-of-b img {
+        width: 194%;
+        max-width: none;
+        margin: 0 0 0 -1.5%;
+    }
+
+    .tb-of .tb-of-b span + span img {
+        margin-left: -101.5%;
+    }
+
+    .tb-of .tb-of-t {
+        text-align: center;
+    }
+}
+
+/* ---------- 1199 px ve altı ---------- */
+@media (max-width: 1199.98px) {
+    .tb-sp .tb-sp-u {
+        grid-template-columns: 84px minmax(0, 1fr) 156px;
+    }
+
+    .tb-so .tb-so-l {
+        grid-auto-columns: minmax(180px, calc((100% - 3 * 14px) / 4));
+    }
+
+    .tb-ty ol {
+        gap: 8px;
+    }
+
+    .tb-ty li > div {
+        padding-right: 0;
+    }
+
+    .tb-ty li + li::before {
+        display: none;
+    }
+}
+
+/* ---------- 991 px ve altı: tek sütun, sabit onay çubuğu ---------- */
+@media (max-width: 991.98px) {
+    :is(.tb-sp-grup, .tb-od-grup) .p-g-b-c-1 .p-g-b-c-wrapper {
+        position: static;
+    }
+
+    .tb-sp .tb-sp-h1 {
+        font-size: var(--tb-fs-3xl);
+    }
+
+    .tb-so .tb-so-l {
+        grid-auto-columns: calc((100% - 12px) / 2.3);
+    }
+
+    .tb-so .tb-so-ok {
+        display: none;
+    }
+
+    .tb-sp--bos .tb-sp-bu {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Özet kartı sayfa içinde kalır; telefonda toplam + düğme ekranın altına sabitlenir (alt menü bu sayfada yok) */
+    .tb-spo {
+        padding: 18px;
+        border-radius: 14px;
+        border-bottom: 1px solid var(--tb-sp-cizgi);
+    }
+
+    .tb-sp-kod {
+        margin-top: var(--tb-aralik);
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .tb-sp-onay {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 999;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        border: 0;
+        border-top: 1px solid var(--tb-sp-cizgi);
+        border-radius: 0;
+        box-shadow: 0 -6px 16px rgba(16, 24, 40, .08);
+    }
+
+    .tb-sp-onay .tb-sp-onay-t {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--tb-sp-yazi);
+        text-align: left;
+    }
+
+    .tb-sp-onay .tb-sp-onay-t span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--tb-sp-gri);
+        font-size: var(--tb-fs-xs);
+        line-height: 16px;
+        white-space: nowrap;
+    }
+
+    .tb-sp-onay .tb-sp-onay-t svg {
+        width: 14px;
+        height: 14px;
+        transition: transform .2s;
+    }
+
+    .tb-sp-onay .tb-sp-onay-t[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+    }
+
+    .tb-sp-onay .tb-sp-onay-t strong {
+        color: var(--tb-sp-marka);
+        font-size: var(--tb-fs-3xl);
+        font-weight: 600;
+        line-height: 22px;
+        white-space: nowrap;
+    }
+
+    /* İndirimli toplam özetle aynı renkte */
+    .tb-sp-onay .tb-sp-onay-t:has(em:not(.is-kargo)) strong {
+        color: var(--tb-firsat);
+    }
+
+    .tb-sp-onay .tb-sp-onay-t em {
+        color: var(--tb-sp-yesil);
+        font-size: 11px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 14px;
+    }
+
+    .tb-sp-onay .tb-sp-onay-t em.is-kargo {
+        color: var(--tb-gri-koyu);
+    }
+
+    .tb-sp-onay .tb-sp-onay-oz:not([hidden]) {
+        display: block;
+        flex: 1 0 100%;
+        max-height: 50vh;
+        overflow-y: auto;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--tb-sp-cizgi);
+    }
+
+    .tb-sp-onay .tb-sp-onay-oz .tb-spo {
+        padding: 0;
+        border: 0;
+    }
+
+    .tb-sp-onay .tb-sp-cta {
+        flex: 0 0 56%;
+        height: 56px;
+        padding: 0 12px;
+        font-size: var(--tb-fs-lg);
+    }
+
+    /* Sabit çubuk sayfanın son satırını (sade footer) örtmesin: sepet ve ödeme */
+    body:has(.tb-sp-onay),
+    body:has(.tbo-cta-w) {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+}
+
+/* ---------- 767 px ve altı: teslimat yolu dikey (ürün sayfasındaki gibi), ürün satırı iki sütun ---------- */
+@media (max-width: 767.98px) {
+    .tb-ty {
+        padding: 14px;
+    }
+
+    .tb-ty ol {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .tb-ty li {
+        align-items: center;
+    }
+
+    .tb-ty li + li::before {
+        display: block;
+        top: -16px;
+        right: auto;
+        left: 18px;
+        width: 3px;
+        height: 14px;
+        background: radial-gradient(circle 1.5px, var(--tb-cizgi-koyu) 95%, transparent) 0 0 / 3px 7px;
+    }
+
+    .tb-ty li > div {
+        flex: 1 1 auto;
+    }
+
+    .tb-ty .tb-ty-i {
+        flex-basis: 40px;
+        height: 40px;
+    }
+
+    .tb-sp .tb-sp-u {
+        grid-template-columns: 80px minmax(0, 1fr);
+        grid-template-rows: auto 1fr auto;
+        grid-template-areas: "g b" "g f" "k k";
+        gap: 8px 12px;
+        padding: 16px;
+    }
+
+    .tb-sp .tb-sp-u-ad {
+        font-size: var(--tb-fs-md);
+        line-height: 19px;
+    }
+
+    /* Puan ve kargo günü tek satıra sığsın diye puanda yalnız sayı kalır */
+    .tb-sp .tb-sp-u-sat {
+        gap: 4px 10px;
+    }
+
+    .tb-sp .tb-sp-u-pu i {
+        display: none;
+    }
+
+    .tb-sp .tb-sp-u-v {
+        gap: 0 12px;
+        font-size: var(--tb-fs-2xs);
+        line-height: 17px;
+    }
+
+    .tb-sp .tb-sp-u-mx {
+        flex: 1 1 100%;
+        margin: 0;
+    }
+
+    /* Adet solda, işlem simgeleri sağ kenarda fiyatla aynı hizada */
+    .tb-sp .tb-sp-ad {
+        order: -1;
+    }
+
+    .tb-sp .tb-sp-u-is.is-sil {
+        margin-left: auto;
+    }
+
+    .tb-sp .tb-sp-u-is.is-kol {
+        margin-right: -9px;
+    }
+
+    .tb-sp .tb-sp-u-dr {
+        flex: 1 1 100%;
+        justify-content: center;
+        margin: 0;
+    }
+
+    /* Sola kaydırarak sil: satırın sağında bekleyen kırmızı alan */
+    .tb-sp .tb-sp-u {
+        touch-action: pan-y;
+    }
+
+    .tb-sp .tb-sp-u.is-kayiyor {
+        transition: none;
+    }
+
+    .tb-sp .tb-sp-u::after {
+        content: "Sil";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(100% + 1px);
+        display: grid;
+        place-items: center;
+        width: 140px;
+        background: var(--tb-kirmizi-zemin);
+        color: var(--tb-kirmizi);
+        font-weight: 500;
+    }
+
+    .tb-sp .tb-sp-u.is-silinir::after {
+        background: var(--tb-kirmizi);
+        color: var(--tb-beyaz);
+    }
+
+    /* Sağa kaydırarak Sonra al: satırın solunda bekleyen mavi alan (yalnız üyede kayar) */
+    .tb-sp .tb-sp-u::before {
+        content: "Sonra al";
+        position: absolute;
+        top: 0;
+        right: calc(100% + 1px);
+        bottom: 0;
+        display: grid;
+        place-items: center;
+        width: 140px;
+        background: var(--tb-mavi-zemin);
+        color: var(--tb-mavi);
+        font-weight: 500;
+    }
+
+    .tb-sp .tb-sp-u.is-tasinir::before {
+        background: var(--tb-mavi);
+        color: var(--tb-beyaz);
+    }
+
+    /* Tutar satırı: fiyat grubu sağda, kazanç fiyatın solunda */
+    .tb-sp .tb-sp-u-f {
+        flex-flow: row wrap;
+        align-items: center;
+        align-self: end;
+        gap: 4px 8px;
+    }
+
+    .tb-sp .tb-sp-u-f em {
+        order: -1;
+    }
+
+    .tb-sp .tb-sp-u-fy {
+        gap: 0;
+        margin-left: auto;
+    }
+
+    .tb-sp .tb-sp-u-f strong {
+        font-size: var(--tb-fs-2xl);
+        line-height: 20px;
+    }
+
+    .tb-sp .tb-sp-u-f em {
+        margin: 0;
+        padding: 1px 7px;
+        border-radius: 6px;
+        font-size: var(--tb-fs-3xs);
+        line-height: 18px;
+    }
+
+    .tb-sp .tb-sp-u-f em i {
+        display: none;
+    }
+}
+
+/* 374 px ve altı: dar telefon */
+@media (max-width: 374.98px) {
+    /* Dar telefonda alt çubuk: "Toplam kargo hariç" tek satırda kalsın diye düğme biraz daralır */
+    .tb-sp-onay .tb-sp-cta {
+        flex-basis: 52%;
+        padding: 0 8px;
+        white-space: nowrap;
+    }
+
+    /* Dar telefonda sepet yazıları bir boy küçük */
+    .tb-sp .tb-sp-bas,
+    .tb-spo .tb-spo-h {
+        font-size: var(--tb-fs-lg);
+    }
+
+    .tb-spo .tb-spo-t {
+        font-size: var(--tb-fs-md);
+    }
+
+    .tb-spo .tb-spo-t strong {
+        font-size: var(--tb-fs-3xl);
+    }
+
+    .tb-sp .tb-sp-u-dr {
+        padding: 5px 8px;
+        font-size: var(--tb-fs-2xs);
+    }
+
+    .tb-spo .tb-sp-pay,
+    .tb-sp-kod summary {
+        font-size: var(--tb-fs-xs);
+    }
+
+    .pattern-group-p-payment .shipment-methods .method .image {
+        display: none;
+    }
+}
