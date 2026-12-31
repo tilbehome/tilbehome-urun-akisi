@@ -1,112 +1,112 @@
 {#
-	YAZI İÇİ ÜRÜN KARTI (1 Oca 2027) — blog yazısının içinde, konuyla ilgili en çok üç stoklu ürün; moduller/bloglar/icerik.twig ikinci ara başlıktan önce basar.
-	Kaynak: yazının adresindeki söz (tbyzL: [sözler], [ürün kategorileri]), sonra yazının panelindeki Ürün Kategorisi (ilgili_urun_kategorilerinin_idsi).
-	Listede ilk tutan satır geçerlidir. Boş kategori listesi "bu yazıya ürün konmaz" demektir. Konuyla ilgili stoklu ürün yoksa hiçbir şey basılmaz.
-	Yeni yazıda söz tutmazsa ya panelden Ürün Kategorisi seçilir ya da buraya satır eklenir. Görünüm: sayfa-diger.css .tb-yzu
+    YAZI İÇİ ÜRÜN KARTI (1 Oca 2027) — blog yazısının içinde, konuyla ilgili en çok üç stoklu ürün; moduller/bloglar/icerik.twig ikinci ara başlıktan önce basar.
+    Kaynak: yazının adresindeki söz (tbyzL: [sözler], [ürün kategorileri]), sonra yazının panelindeki Ürün Kategorisi (ilgili_urun_kategorilerinin_idsi).
+    Listede ilk tutan satır geçerlidir. Boş kategori listesi "bu yazıya ürün konmaz" demektir. Konuyla ilgili stoklu ürün yoksa hiçbir şey basılmaz.
+    Yeni yazıda söz tutmazsa ya panelden Ürün Kategorisi seçilir ya da buraya satır eklenir. Görünüm: sayfa-diger.css .tb-yzu
 #}
 {% set tbyzL = [
-	[['un-helvasi'], [128, 162, 582]],
-	[['hali-yikama', 'yeni-yil-ajandasi', 'turkiye-haritasi', 'rutubet', 'ev-yasam-ev-gerecleri'], []],
-	[['icli-kofte'], [143, 215]],
-	[['mercimek-koftesi'], [215, 582, 577]],
-	[['muffin-kagidi', 'mini-muffin', 'peynirli-tuzlu-muffin'], [575, 148, 162]],
-	[['cupcake', 'pasta-deseni'], [126, 162, 613]],
-	[['kelepceli', 'kek-kalibi', 'mermer-kek', 'ters-yuz-kek', 'kakao-kek', 'mozaik-pasta'], [201, 162, 38]],
-	[['olcu-kasigi'], [613, 535]],
-	[['mutfak-terazisi'], [535, 613]],
-	[['pizza-hamuru', 'tarcinli-rulo', 'milfoy', 'hamur-matlari', 'sekilli-kurabiye', 'dama-kurabiye', 'kurabiye-kutusu', 'biscotti'], [23, 181, 162]],
-	[['cikolata-kalibi', 'cikolata-kiriklari', 'cikolatali-portakal'], [660, 582, 181]],
-	[['krokan'], [23, 582]],
-	[['hurma'], [398, 577]],
-	[['krep', 'pankek'], [38, 582, 162]],
-	[['airfryer'], [287, 94, 582]],
-	[['yagdanlik', 'salata-sosu'], [590, 589, 608]],
-	[['salata', 'tarator', 'kisir', 'haydari', 'kereviz', 'lahana'], [94, 67, 590]],
-	[['patates-puresi'], [363, 582]],
-	[['havan', 'sarimsak-ezme'], [327, 176]],
-	[['tuz-degirmeni'], [378, 327]],
-	[['rendeler', 'rende-', 'julyen', 'rosti'], [67, 139, 659]],
-	[['corbalik', 'corbasi', 'rondosu', 'sogan'], [659, 139, 49]],
-	[['spatula'], [582, 624]],
-	[['makarna-suzme'], [110, 94]],
-	[['pilav'], [582, 115, 577]],
-	[['karnabahar', 'graten', 'pirasa'], [49, 582, 577]],
-	[['cirpma-teli', 'besamel', 'sutlac', 'pelte'], [38, 582, 162]],
-	[['bitki-cayi'], [620, 153, 391]],
-	[['turk-kahvesi'], [186, 623, 577]],
-	[['kahve', 'affogato', 'espresso', 'cikolata-tarifi', 'cift-cidarli'], [403, 415, 593]],
-	[['icecegi', 'magnolia', 'surahiler-ve-bardaklar', 'spoonful'], [617, 616, 371]],
-	[['buzluk'], [371, 552]],
-	[['cay-bardagi'], [487, 577]],
-	[['kupa-hediye'], [415, 574, 424]],
-	[['bardakligi'], [597, 339]],
-	[['termos', 'suluk', 'spor-cantasi', 'matara'], [319, 621, 622]],
-	[['kavanoz', 'baharat-cekmecesi', 'kiler-duzeni'], [313, 104, 333]],
-	[['saklama', 'sandvic', 'atistirmalik', 'iki-kisilik-kutu', 'nasil-saklanir'], [333, 104, 552]],
-	[['dolap-ici', 'mutfak-dolabi', 'misafir-havlusu', 'yilbasi-sonrasi'], [419, 213, 212]],
-	[['peynir-tabagi', 'acik-bufe', 'katli-sunumluk', 'kahvalti-bufesi', 'yilbasi-sofrasi', 'menu', 'pecete-catal'], [398, 325, 577]],
-	[['ekmek-sepeti'], [212, 325]],
-	[['kahvaltilik-sahan'], [334, 577]],
-	[['baklava'], [582, 577]],
-	[['nar-nasil', 'butun-elma', 'kestane', 'kabak', 'crumble', 'kompostosu', 'ayva'], [582, 49, 577]],
-	[['duvar-askisi'], [61, 182]],
-	[['mop', 'yer-silerken', 'camurlu'], [101, 475]],
-	[['mikrofiber', 'cam-silerken', 'temizlik-setleri', 'ev-bakim-temizlik'], [475, 101, 359]],
-	[['pencere-rayi'], [359, 475]],
-	[['gider-kapagi'], [137, 359]],
-	[['dus-basligi'], [414, 587, 223]],
-	[['evye-suzgeci'], [137, 587]],
-	[['bulasik-eldiveni'], [618, 183]],
-	[['tuy', 'kedi'], [400, 594]],
-	[['kati-sabun'], [537, 223]],
-	[['sivi-sabunluk'], [538, 537]],
-	[['banyo', 'havlu-askisi'], [586, 538, 182]],
-	[['sampuan-hazneli', 'kisisel-bakim'], [130, 425, 427]],
-	[['makyaj-aynasi'], [619, 561]],
-	[['seyahat-siseleri', 'kayak-tatili'], [661, 319, 606]],
-	[['camasir-ipi', 'evde-kamp', 'kamp-', 'fener', 'piknik'], [503, 606, 319]],
-	[['nevresim', 'carsaf'], [129, 663, 606]],
-	[['arac-koltugu', 'arac-supurgesi'], [545, 612]],
-	[['cam-gunesligi', 'cami-neden-bugulanir'], [615, 545]],
-	[['numarator'], [612, 339]],
-	[['telefon-tutucu', 'telefon-arac'], [339, 597]],
-	[['usb-c', 'powerbank', 'sarj-kablosu'], [461]],
-	[['kis-lastigi'], [545, 615, 612]],
-	[['hava-nemlendirici'], [572]],
-	[['masa-lambasi', 'dolap-lambasi', 'dekorasyon'], [611, 555, 477]],
-	[['koltuk-kenari', 'orgu-malzemeleri'], [576]],
-	[['kilim'], [607, 409]],
-	[['yapi-market'], [409, 587, 559]],
-	[['hesap-makinesi'], [551]],
-	[['isaret-cubugu', 'okuma-cubugu', 'hece-tablosu', 'yariyil'], [437, 551]],
-	[['ev-sahibine'], [398, 623, 419]],
-	[['cekilis'], [574, 415, 558]],
-	[['mutfakta-ihtiyac', 'pratik-mutfak-gerecleri', 'sofra-mutfak', 'ceyiz'], [659, 152, 624]]
+    [['un-helvasi'], [128, 162, 582]],
+    [['hali-yikama', 'yeni-yil-ajandasi', 'turkiye-haritasi', 'rutubet', 'ev-yasam-ev-gerecleri'], []],
+    [['icli-kofte'], [143, 215]],
+    [['mercimek-koftesi'], [215, 582, 577]],
+    [['muffin-kagidi', 'mini-muffin', 'peynirli-tuzlu-muffin'], [575, 148, 162]],
+    [['cupcake', 'pasta-deseni'], [126, 162, 613]],
+    [['kelepceli', 'kek-kalibi', 'mermer-kek', 'ters-yuz-kek', 'kakao-kek', 'mozaik-pasta'], [201, 162, 38]],
+    [['olcu-kasigi'], [613, 535]],
+    [['mutfak-terazisi'], [535, 613]],
+    [['pizza-hamuru', 'tarcinli-rulo', 'milfoy', 'hamur-matlari', 'sekilli-kurabiye', 'dama-kurabiye', 'kurabiye-kutusu', 'biscotti'], [23, 181, 162]],
+    [['cikolata-kalibi', 'cikolata-kiriklari', 'cikolatali-portakal'], [660, 582, 181]],
+    [['krokan'], [23, 582]],
+    [['hurma'], [398, 577]],
+    [['krep', 'pankek'], [38, 582, 162]],
+    [['airfryer'], [287, 94, 582]],
+    [['yagdanlik', 'salata-sosu'], [590, 589, 608]],
+    [['salata', 'tarator', 'kisir', 'haydari', 'kereviz', 'lahana'], [94, 67, 590]],
+    [['patates-puresi'], [363, 582]],
+    [['havan', 'sarimsak-ezme'], [327, 176]],
+    [['tuz-degirmeni'], [378, 327]],
+    [['rendeler', 'rende-', 'julyen', 'rosti'], [67, 139, 659]],
+    [['corbalik', 'corbasi', 'rondosu', 'sogan'], [659, 139, 49]],
+    [['spatula'], [582, 624]],
+    [['makarna-suzme'], [110, 94]],
+    [['pilav'], [582, 115, 577]],
+    [['karnabahar', 'graten', 'pirasa'], [49, 582, 577]],
+    [['cirpma-teli', 'besamel', 'sutlac', 'pelte'], [38, 582, 162]],
+    [['bitki-cayi'], [620, 153, 391]],
+    [['turk-kahvesi'], [186, 623, 577]],
+    [['kahve', 'affogato', 'espresso', 'cikolata-tarifi', 'cift-cidarli'], [403, 415, 593]],
+    [['icecegi', 'magnolia', 'surahiler-ve-bardaklar', 'spoonful'], [617, 616, 371]],
+    [['buzluk'], [371, 552]],
+    [['cay-bardagi'], [487, 577]],
+    [['kupa-hediye'], [415, 574, 424]],
+    [['bardakligi'], [597, 339]],
+    [['termos', 'suluk', 'spor-cantasi', 'matara'], [319, 621, 622]],
+    [['kavanoz', 'baharat-cekmecesi', 'kiler-duzeni'], [313, 104, 333]],
+    [['saklama', 'sandvic', 'atistirmalik', 'iki-kisilik-kutu', 'nasil-saklanir'], [333, 104, 552]],
+    [['dolap-ici', 'mutfak-dolabi', 'misafir-havlusu', 'yilbasi-sonrasi'], [419, 213, 212]],
+    [['peynir-tabagi', 'acik-bufe', 'katli-sunumluk', 'kahvalti-bufesi', 'yilbasi-sofrasi', 'menu', 'pecete-catal'], [398, 325, 577]],
+    [['ekmek-sepeti'], [212, 325]],
+    [['kahvaltilik-sahan'], [334, 577]],
+    [['baklava'], [582, 577]],
+    [['nar-nasil', 'butun-elma', 'kestane', 'kabak', 'crumble', 'kompostosu', 'ayva'], [582, 49, 577]],
+    [['duvar-askisi'], [61, 182]],
+    [['mop', 'yer-silerken', 'camurlu'], [101, 475]],
+    [['mikrofiber', 'cam-silerken', 'temizlik-setleri', 'ev-bakim-temizlik'], [475, 101, 359]],
+    [['pencere-rayi'], [359, 475]],
+    [['gider-kapagi'], [137, 359]],
+    [['dus-basligi'], [414, 587, 223]],
+    [['evye-suzgeci'], [137, 587]],
+    [['bulasik-eldiveni'], [618, 183]],
+    [['tuy', 'kedi'], [400, 594]],
+    [['kati-sabun'], [537, 223]],
+    [['sivi-sabunluk'], [538, 537]],
+    [['banyo', 'havlu-askisi'], [586, 538, 182]],
+    [['sampuan-hazneli', 'kisisel-bakim'], [130, 425, 427]],
+    [['makyaj-aynasi'], [619, 561]],
+    [['seyahat-siseleri', 'kayak-tatili'], [661, 319, 606]],
+    [['camasir-ipi', 'evde-kamp', 'kamp-', 'fener', 'piknik'], [503, 606, 319]],
+    [['nevresim', 'carsaf'], [129, 663, 606]],
+    [['arac-koltugu', 'arac-supurgesi'], [545, 612]],
+    [['cam-gunesligi', 'cami-neden-bugulanir'], [615, 545]],
+    [['numarator'], [612, 339]],
+    [['telefon-tutucu', 'telefon-arac'], [339, 597]],
+    [['usb-c', 'powerbank', 'sarj-kablosu'], [461]],
+    [['kis-lastigi'], [545, 615, 612]],
+    [['hava-nemlendirici'], [572]],
+    [['masa-lambasi', 'dolap-lambasi', 'dekorasyon'], [611, 555, 477]],
+    [['koltuk-kenari', 'orgu-malzemeleri'], [576]],
+    [['kilim'], [607, 409]],
+    [['yapi-market'], [409, 587, 559]],
+    [['hesap-makinesi'], [551]],
+    [['isaret-cubugu', 'okuma-cubugu', 'hece-tablosu', 'yariyil'], [437, 551]],
+    [['ev-sahibine'], [398, 623, 419]],
+    [['cekilis'], [574, 415, 558]],
+    [['mutfakta-ihtiyac', 'pratik-mutfak-gerecleri', 'sofra-mutfak', 'ceyiz'], [659, 152, 624]]
 ] %}
 {% set tbyzA = sayfaBilgileri('link') ~ '' %}
 {% set tbyzH = [] %}{% set tbyzT = false %}
 {% for g in tbyzL %}{% if not tbyzT %}{% for s in g[0] %}{% if not tbyzT and s in tbyzA %}{% set tbyzT = true %}{% set tbyzH = g[1] %}{% endif %}{% endfor %}{% endif %}{% endfor %}
 {% if not (tbyzT and tbyzH is empty) %}
-	{% set tbyzP = sayfaBilgileri('ilgili_urun_kategorilerinin_idsi') %}
-	{% if tbyzP and tbyzP is iterable %}{% for k in tbyzP %}{% if k and k not in tbyzH %}{% set tbyzH = tbyzH|merge([k]) %}{% endif %}{% endfor %}{% endif %}
+    {% set tbyzP = sayfaBilgileri('ilgili_urun_kategorilerinin_idsi') %}
+    {% if tbyzP %}{% for k in (tbyzP is iterable ? tbyzP : (tbyzP ~ '')|split(',')) %}{% if k and k not in tbyzH %}{% set tbyzH = tbyzH|merge([k]) %}{% endif %}{% endfor %}{% endif %}
 {% endif %}
 {% if tbyzH is not empty %}
-	{# Önce her kategoriden bir ürün (sırayla), üçe tamamlanmadıysa aynı kategorilerin sonrakileri #}
-	{% set tbyzU = urunFiltrele(tbyzH, [], 1, 60) %}
-	{% set tbyzS = [] %}{% set tbyzG = [] %}
-	{% for tur in 1..2 %}{% for k in tbyzH %}{% set tbyzVar = false %}{% for urun in tbyzU %}{% if not tbyzVar and tbyzS|length < 3 and urun.kategori_id == k and urun.stok > 0 and urun.ID not in tbyzG %}{% set tbyzVar = true %}{% set tbyzG = tbyzG|merge([urun.ID]) %}{% set tbyzS = tbyzS|merge([urun]) %}{% endif %}{% endfor %}{% endfor %}{% endfor %}
-	{% if tbyzS is not empty %}
-	<aside class="tb-yzu" aria-label="Bu yazıyla ilgili ürünler" data-tb-yzu>
-		<p class="tb-yzu-b"><img src="{{ temaDosyalari('/assets/images/tilbe-head-88.webp') }}" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>Bu yazıda işine yarayacaklar</b><small>Hepsi stokta</small></span></p>
-		<div class="tb-yzu-l">
-		{% for urun in tbyzS %}
-			{% set tbyzAd = urun.adi_alt|default(urun.adi) %}
-			<div class="tb-yzu-k">
-				<a href="{{ urun.link }}" data-tb-yzu-u="{{ urun.ID }}"><img src="{{ urun.resim|replace({'Z0djOXJKYjRQSVl5OA': 'Z0hzcHJKYm9OSkl5OA', 'Z0dzOXJKYjhLSVl5OA': 'Z0hzcHJKYm9OSkl5OA'}) }}" alt="" width="72" height="108" loading="lazy" decoding="async"><span>{{ tbyzAd }}</span><b>{{ urun.indirimli_fiyatlar.sabit_indirim.aktif ? urun.indirimli_fiyatlar.sabit_indirim.kdv_dahil : urun.fiyat }}</b></a>
-				<button type="button" onclick="addCart({{ urun.ID }}, 'card')" aria-label="{{ tbyzAd }}: sepete ekle">Sepete ekle</button>
-			</div>
-		{% endfor %}
-		</div>
-	</aside>
-	{% endif %}
+    {# Önce her kategoriden bir ürün (sırayla), üçe tamamlanmadıysa aynı kategorilerin sonrakileri #}
+    {% set tbyzU = urunFiltrele(tbyzH, [], 1, 60) %}
+    {% set tbyzS = [] %}{% set tbyzG = [] %}
+    {% for tur in 1..2 %}{% for k in tbyzH %}{% set tbyzVar = false %}{% for urun in tbyzU %}{% if not tbyzVar and tbyzS|length < 3 and urun.kategori_id == k and urun.stok > 0 and urun.ID not in tbyzG %}{% set tbyzVar = true %}{% set tbyzG = tbyzG|merge([urun.ID]) %}{% set tbyzS = tbyzS|merge([urun]) %}{% endif %}{% endfor %}{% endfor %}{% endfor %}
+    {% if tbyzS is not empty %}
+    <aside class="tb-yzu" aria-label="Bu yazıyla ilgili ürünler" data-tb-yzu>
+        <p class="tb-yzu-b"><img src="{{ temaDosyalari('/assets/images/tilbe-head-88.webp') }}" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>Bu yazıda işine yarayacaklar</b><small>Hepsi stokta</small></span></p>
+        <div class="tb-yzu-l">
+        {% for urun in tbyzS %}
+            {% set tbyzAd = urun.adi_alt|default(urun.adi) %}
+            <div class="tb-yzu-k">
+                <a href="{{ urun.link }}" data-tb-yzu-u="{{ urun.ID }}"><img src="{{ urun.resim|replace({'Z0djOXJKYjRQSVl5OA': 'Z0hzcHJKYm9OSkl5OA', 'Z0dzOXJKYjhLSVl5OA': 'Z0hzcHJKYm9OSkl5OA'}) }}" alt="" width="72" height="108" loading="lazy" decoding="async"><span>{{ tbyzAd }}</span><b>{{ urun.indirimli_fiyatlar.sabit_indirim.aktif ? urun.indirimli_fiyatlar.sabit_indirim.kdv_dahil : urun.fiyat }}</b></a>
+                <button type="button" onclick="addCart({{ urun.ID }}, 'card')" aria-label="{{ tbyzAd }}: sepete ekle">Sepete ekle</button>
+            </div>
+        {% endfor %}
+        </div>
+    </aside>
+    {% endif %}
 {% endif %}
