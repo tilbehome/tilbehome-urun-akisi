@@ -1,7 +1,7 @@
 {#
     BİRLİKTE İYİ GİDER (1 Oca 2027) — ürün sayfasında satın al satırının altında; moduller/urunler/profil.twig çağırır.
-    Önce panelde ürüne tanımlı kombinler (ürün penceresi ▸ Diğer ▸ Ürün Kombinleri), yoksa aşağıdaki listeden: ürünün kategorisi → birlikte
-    kullanılan kategoriler, sırayla. Her kategoriden en çok satan stoklu tek ürün, toplam iki satır. Ürünün kendi kategorisi önerilmez.
+    Aşağıdaki liste: ürünün kategorisi → birlikte kullanılan kategoriler, sırayla. Panelde ürüne tanımlı kombinler (Ürün Kombinleri) sayfadaki
+    "Tamamlayıcı Ürünler" bloğunda çıkar, burada yinelenmez. Her kategoriden en çok satan stoklu tek ürün, toplam iki satır. Ürünün kendi kategorisi önerilmez.
     Fiyatı ana ürünün 1,3 katını (en az 300 TL'yi) aşan ürün önerilmez. Listede olmayan kategoride alan hiç basılmaz.
     Bakım: yeni kategori açılırsa numarası listeye eklenir. Düğme platformun addListToCart / addCart işlevidir; toplam ve kargo yazısı
     sayfa-urun.js ▸ ukKur ▸ birlikteYaz. Görünüm: sayfa-urun.css .tb-pd-br. Hiçbir ürün önceden işaretli gelmez, ana "Sepete Ekle" etkilenmez.
@@ -43,14 +43,13 @@
 {% set tbrKat = sayfaBilgileri('kategori_id') %}
 {% set tbrH = [] %}
 {% for g in tbrL %}{% if tbrH is empty and tbrKat in g[0] %}{% for k in g[1] %}{% if k != tbrKat %}{% set tbrH = tbrH|merge([k]) %}{% endif %}{% endfor %}{% endif %}{% endfor %}
-{% set tbrKb = sayfaBilgileri('kombin_urunler') %}
-{% set tbrAday = [] %}
-{% if tbrKb %}{% for urun in tbrKb %}{% if urun.stok > 0 %}{% set tbrAday = tbrAday|merge([urun]) %}{% endif %}{% endfor %}{% endif %}
+{% set tbrAday = [] %}{% set tbrG = [tbpId] %}
+{% if sayfaBilgileri('kombin_urunler') %}{% for urun in sayfaBilgileri('kombin_urunler') %}{% set tbrG = tbrG|merge([urun.ID]) %}{% endfor %}{% endif %}
 {% set tbrTavan = tbpSepetSayi * 1.3 > 300 ? tbpSepetSayi * 1.3 : 300 %}
 {% set tbrTemiz = {'TL': '', '₺': '', ' ': '', ' ': '', '.': ''} %}
-{% if tbrH is not empty and tbrAday|length < 2 %}
+{% if tbrH is not empty %}
     {% set tbrU = urunFiltrele(tbrH, [], 1, 60) %}
-    {% for k in tbrH %}{% set tbrVar = false %}{% for urun in tbrU %}{% if not tbrVar and tbrAday|length < 2 and urun.kategori_id == k and urun.stok > 0 and urun.ID != tbpId %}
+    {% for k in tbrH %}{% set tbrVar = false %}{% for urun in tbrU %}{% if not tbrVar and tbrAday|length < 2 and urun.kategori_id == k and urun.stok > 0 and urun.ID not in tbrG %}
         {% set tbrF = ((urun.indirimli_fiyatlar.sabit_indirim.aktif ? urun.indirimli_fiyatlar.sabit_indirim.kdv_dahil : urun.fiyat) ~ '')|striptags|replace(tbrTemiz)|replace({',': '.'})|trim %}
         {% if tbrF + 0 > 0 and tbrF + 0 <= tbrTavan %}{% set tbrVar = true %}{% set tbrAday = tbrAday|merge([urun]) %}{% endif %}
     {% endif %}{% endfor %}{% endfor %}
