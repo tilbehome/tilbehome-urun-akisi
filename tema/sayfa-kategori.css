@@ -531,6 +531,10 @@
     }
 }
 
+.p-g-mod-t-20 .tb-kat .tb-kat-bos.is-bulundu .tb-kat-bos-d {
+    margin-top: 14px;
+}
+
 .p-g-mod-t-20 .tb-kat .tb-kat-bos form {
     display: flex;
     gap: 8px;
