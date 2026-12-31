@@ -4180,7 +4180,9 @@ const tbRobot = {
     },
     ayikla(belge) {
         try {
-            return JSON.parse(belge.querySelector('[data-tb-bul-veri]').textContent);
+            const kok = belge.querySelector('[data-tb-bul]');
+            const { liste, robot, wa } = kok.dataset;
+            return { ...JSON.parse(kok.querySelector('[data-tb-bul-veri]').textContent), u: liste, r: robot, w: wa.trim() };
         } catch {
             return null;
         }
@@ -4208,7 +4210,7 @@ const tbRobot = {
 
 (() => {
     const kok = document.querySelector('[data-tb-bul]');
-    const veri = kok && tbRobot.ayikla(kok);
+    const veri = kok && tbRobot.ayikla(document);
     if (!veri) {
         return;
     }

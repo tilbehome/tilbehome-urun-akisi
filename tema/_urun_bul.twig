@@ -53,8 +53,8 @@
     {%- endfor -%}
     {%- set tbvY = tbvY|merge([s|merge({'n': tbvN, 't': tbvTum|length})]) -%}
 {%- endfor -%}
-{% set tbvW %}{% include 'ozel-moduller/_magaza.twig' with {'tbmAl': 'waLink'} %}{% endset %}
-<div class="tb-bul" data-tb-bul>
+
+<div class="tb-bul" data-tb-bul data-liste="{{ statikLinkler('tum_urunler') }}" data-robot="{{ temaDosyalari('/assets/images/tilbe-wave-160.webp') }}" data-wa="{% include 'ozel-moduller/_magaza.twig' with {'tbmAl': 'waLink'} %}">
     <div class="tb-bul-ust">
         <span class="tb-bul-r" aria-hidden="true"><img src="{{ temaDosyalari('/assets/images/tilbe-wave-160.webp') }}" alt="" width="120" height="120" fetchpriority="high" data-tb-bul-r="selam"><img src="{{ temaDosyalari('/assets/images/tilbe-thinking-160.webp') }}" alt="" width="120" height="120" data-tb-bul-r="dusun" hidden></span>
         <div class="tb-bul-soz">
@@ -65,5 +65,5 @@
     <nav class="tb-bul-yol" data-tb-bul-yol aria-label="Cevapların" hidden></nav>
     <div class="tb-bul-alan" data-tb-bul-alan></div>
     <noscript><p>Bu sayfa için tarayıcında JavaScript açık olmalı. <a href="{{ statikLinkler('tum_urunler') }}">Bütün ürünlere göz at</a></p></noscript>
-    <script type="application/json" data-tb-bul-veri>{{ {'s': tbvY, 'k': tbvK, 'u': statikLinkler('tum_urunler'), 'r': temaDosyalari('/assets/images/tilbe-wave-160.webp'), 'w': tbvW|trim}|json_encode(256)|raw }}</script>
+    <script type="application/json" data-tb-bul-veri>{{ {'s': tbvY, 'k': tbvK}|json_encode(256)|raw }}</script>
 </div>
