@@ -1,0 +1,83 @@
+{#
+    BİRLİKTE İYİ GİDER (1 Oca 2027) — ürün sayfasında satın al satırının altında; moduller/urunler/profil.twig çağırır.
+    Aşağıdaki liste: ürünün kategorisi → birlikte kullanılan kategoriler, sırayla. Panelde ürüne tanımlı kombinler (Ürün Kombinleri) sayfadaki
+    "Tamamlayıcı Ürünler" bloğunda çıkar, burada yinelenmez. Her kategoriden en çok satan stoklu tek ürün, toplam iki satır. Ürünün kendi kategorisi önerilmez.
+    Fiyatı ana ürünün 1,3 katını (en az 300 TL'yi) aşan ürün önerilmez. Listede olmayan kategoride alan hiç basılmaz.
+    Bakım: yeni kategori açılırsa numarası listeye eklenir. Düğme platformun addListToCart / addCart işlevidir; toplam ve kargo yazısı
+    sayfa-urun.js ▸ ukKur ▸ birlikteYaz. Görünüm: sayfa-urun.css .tb-pd-br. Hiçbir ürün önceden işaretli gelmez, ana "Sepete Ekle" etkilenmez.
+#}
+{% set tbrL = [
+    [[617, 616, 574, 117], [371, 398, 577]],
+    [[415, 593, 424], [403, 398, 577, 623]],
+    [[620, 487], [391, 577, 623, 398]],
+    [[403, 391], [415, 620, 593]],
+    [[371], [617, 616, 117]],
+    [[319, 621, 622], [371, 333]],
+    [[168, 589, 590, 608], [582, 581, 624, 577]],
+    [[148, 201, 660, 575], [162, 613, 126, 38]],
+    [[23, 171, 215, 181, 143], [162, 613, 181, 23]],
+    [[162, 613, 126, 38], [23, 148, 162, 613, 181]],
+    [[287], [94, 582, 110]],
+    [[67, 659, 356, 176, 139, 365, 363, 327, 378], [49, 139, 176, 333]],
+    [[49, 177, 41, 107], [139, 41, 67, 177]],
+    [[94, 66, 110, 152], [582, 94, 49]],
+    [[582, 581, 624, 485, 193, 115, 179, 128], [577, 325, 398]],
+    [[398, 577, 325, 588, 186, 623, 311, 334], [415, 577, 325, 581, 588]],
+    [[333, 313, 104, 552, 212], [552, 104, 333, 313]],
+    [[538], [61, 586, 475]],
+    [[537], [223, 538]],
+    [[586, 182, 61], [538, 537, 223]],
+    [[223, 462], [537, 661]],
+    [[414], [538, 223]],
+    [[125, 137], [137, 125, 587]],
+    [[101], [475, 359]],
+    [[359, 475, 183, 618], [475, 359, 618, 101]],
+    [[663, 606], [606, 663]],
+    [[611], [409]],
+    [[545, 339, 597, 615, 612], [339, 597, 612, 545]],
+    [[591, 614, 355], [614, 591, 427]],
+    [[585], [591]],
+    [[427, 550, 661, 662, 425, 130], [661, 427, 425, 550]],
+    [[619, 561], [130, 661, 550]],
+    [[587, 409], [409, 587]],
+    [[607], [409]],
+    [[400, 594], [594, 400]]
+] %}
+{% set tbrKat = sayfaBilgileri('kategori_id') %}
+{% set tbrH = [] %}
+{% for g in tbrL %}{% if tbrH is empty and tbrKat in g[0] %}{% for k in g[1] %}{% if k != tbrKat %}{% set tbrH = tbrH|merge([k]) %}{% endif %}{% endfor %}{% endif %}{% endfor %}
+{% set tbrAday = [] %}{% set tbrG = [tbpId] %}
+{% if sayfaBilgileri('kombin_urunler') %}{% for urun in sayfaBilgileri('kombin_urunler') %}{% set tbrG = tbrG|merge([urun.ID]) %}{% endfor %}{% endif %}
+{% set tbrTavan = tbpSepetSayi * 1.3 > 300 ? tbpSepetSayi * 1.3 : 300 %}
+{% set tbrTemiz = {'TL': '', '₺': '', ' ': '', ' ': '', '.': ''} %}
+{% if tbrH is not empty %}
+    {% set tbrU = urunFiltrele(tbrH, [], 1, 60) %}
+    {% for k in tbrH %}{% set tbrVar = false %}{% for urun in tbrU %}{% if not tbrVar and tbrAday|length < 2 and urun.kategori_id == k and urun.stok > 0 and urun.ID not in tbrG %}
+        {% set tbrF = ((urun.indirimli_fiyatlar.sabit_indirim.aktif ? urun.indirimli_fiyatlar.sabit_indirim.kdv_dahil : urun.fiyat) ~ '')|striptags|replace(tbrTemiz)|replace({',': '.'})|trim %}
+        {% if tbrF + 0 > 0 and tbrF + 0 <= tbrTavan %}{% set tbrVar = true %}{% set tbrAday = tbrAday|merge([urun]) %}{% endif %}
+    {% endif %}{% endfor %}{% endfor %}
+{% endif %}
+{% if tbrAday is not empty %}
+<section class="tb-pd-br" data-tb-pd-br aria-labelledby="tb-pd-br-b">
+    <h2 class="tb-pd-br-b" id="tb-pd-br-b">Birlikte iyi gider</h2>
+    <ul>
+    {% for urun in tbrAday|slice(0, 2) %}
+        {% set tbrA = urun.adi_alt|default(urun.adi) %}
+        {% set tbrFy = urun.indirimli_fiyatlar.sabit_indirim.aktif ? urun.indirimli_fiyatlar.sabit_indirim.kdv_dahil : urun.fiyat %}
+        <li class="tb-pd-br-k" data-id="{{ urun.ID }}" data-f="{{ tbrFy }}" data-s="{{ urunSepetteEkliMi(urun.ID) ? 1 : 0 }}">
+            <a class="tb-pd-br-g" href="{{ urun.link }}" tabindex="-1" aria-hidden="true"><img src="{{ urun.resim|replace({'Z0djOXJKYjRQSVl5OA': 'Z0hzcHJKYm9OSkl5OA', 'Z0dzOXJKYjhLSVl5OA': 'Z0hzcHJKYm9OSkl5OA'}) }}" alt="" width="56" height="84" loading="lazy" decoding="async"></a>
+            <div class="tb-pd-br-m">
+                <a href="{{ urun.link }}">{{ tbrA }}</a>
+                <b>{{ tbrFy }}</b>
+            </div>
+            <div class="tb-pd-br-e">
+                <button type="button" data-tb-pd-br-iki aria-label="Bu ürün ve {{ tbrA }}: ikisini birlikte sepete ekle" onclick="addListToCart([{id: {{ tbpId }}, quantity: $('div[data-product-id=\'{{ tbpId }}\'] .tb-pd-al input[name=quantity]').val()}, {id: {{ urun.ID }}, quantity: 1}], 'product')">İkisini ekle</button>
+                <button type="button" data-tb-pd-br-tek aria-label="{{ tbrA }}: sepete ekle" onclick="addCart({{ urun.ID }}, 'product', {quantity: 1})" hidden>Sepete ekle</button>
+                <span data-tb-pd-br-ok hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sepetinde</span>
+                <small data-tb-pd-br-t></small>
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+</section>
+{% endif %}

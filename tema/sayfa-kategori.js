@@ -278,6 +278,7 @@
         hepsiBag.hidden = false;
         /* Ürün bulundu: büyüteç simgesi ve "yazımı kontrol et" satırı kalkar, ürünler ilk ekrana gelir */
         kutu.closest('.tb-kat-bos').classList.add('is-bulundu');
+        document.querySelector('.tb-kat-bas .tb-kat-say')?.remove();
         tbOzellik('arama_duzeltme', { yer: 'sayfa', tur: bulunan.tur, sonuc: sayi });
     }
 
@@ -359,6 +360,24 @@
             }
         }
     }
+    /* "siyah matara" aramasında siyahlar önce gelir (platform sırası renge bakmaz); yalnız ilk sayfada, müşteri başka sıralama seçmediyse */
+    function rengiOneAl() {
+        const adres = new URLSearchParams(location.search);
+        const renk = adres.get('k') && !adres.has('siralama') && !adres.has('sayfa') && tbYazim.renkOlcutu(adres.get('k'));
+        const izgara = document.querySelector('[data-tb-kat-g]');
+        if (!renk || !izgara) {
+            return;
+        }
+        const kartlar = hepsi('.tb-kat-c', izgara);
+        const olan = kartlar.filter((k) => !renk(k.querySelector('.title')?.textContent || ''));
+        if (olan.length && olan.length < kartlar.length) {
+            kartlar[0].before(...olan.filter((k) => k !== kartlar[0]));
+            if (olan.includes(kartlar[0])) {
+                izgara.prepend(kartlar[0]);
+            }
+        }
+    }
+    rengiOneAl();
     kaydirmaKur();
 
     /* Görünüm: 3 / 4 / 5 sütun (masaüstü) */
@@ -430,12 +449,15 @@
         const secili = [...adres].filter(([ad]) => ad.startsWith('kategoriler')).flatMap(([, d]) => d.split(',')).map(Number).filter(Boolean);
         const kayit = tbRobot.oku();
         const yol = adres.get('robot') || kayit.yol;
+        const bas = kat.querySelector('.tb-kat-bas');
         if (!secili.length || !yol) {
+            bas.classList.remove('is-robot');
             return;
         }
         const veri = kayit.veri || await tbRobot.getir();
         const { kim, ne, butce } = veri ? tbRobot.coz(veri, yol) : {};
         if (!ne || !secili.every((k) => ne.c.includes(k))) {
+            bas.classList.remove('is-robot');
             return;
         }
         tbRobot.yaz({ veri, yol });
@@ -447,12 +469,11 @@
         kat.setAttribute('data-temizle', temiz);
         hepsi('.p-g-mod-t-26 .btn-secondary').forEach((b) => { b.href = temiz; });
 
-        const bas = kat.querySelector('.tb-kat-bas');
         const cip = (hash, ad) => `<a href="/urun-bul#${kacis(hash)}" aria-label="${kacis(ad)} cevabını değiştir">${kacis(ad)}<svg aria-hidden="true"><use href="#i-pen"/></svg></a>`;
         bas.classList.add('is-robot');
         bas.querySelector('h1').textContent = 'Senin için seçtiklerim';
         bas.insertAdjacentHTML('afterbegin', `<img class="tb-kat-rb-g" src="${kacis(veri.r)}" alt="" width="72" height="72">`);
-        bas.insertAdjacentHTML('beforeend', `<nav class="tb-kat-rb" aria-label="Robotla ürün bul">${cip('', kim.a)}${cip(kim.k, ne.a)}<a class="is-dis" href="/urun-bul"><svg aria-hidden="true"><use href="#i-rotate"/></svg>Baştan başla</a><a class="is-dis is-wa" href="${kacis(veri.w)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp’tan sor</a></nav>`);
+        bas.insertAdjacentHTML('beforeend', `<nav class="tb-kat-rb" aria-label="Robotla ürün bul">${cip('', kim.a)}${cip(kim.k, ne.a)}<a class="is-dis" href="/urun-bul">Baştan başla</a><a class="is-dis is-wa" href="${kacis(veri.w)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp’tan sor</a></nav>`);
 
         const adlar = ne.c.filter((k) => veri.k[`k${k}`]).map((k) => [k, veri.k[`k${k}`]]);
         const adsiz = secili.filter((k) => !veri.k[`k${k}`]);

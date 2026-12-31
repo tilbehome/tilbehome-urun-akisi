@@ -1837,6 +1837,8 @@ document.addEventListener('click', () => {
         return;
     }
     $.fancybox.defaults.lang = 'tr';
+    $.fancybox.defaults.autoFocus = true;
+    $.fancybox.defaults.baseTpl = $.fancybox.defaults.baseTpl.replace('role="dialog"', 'role="dialog" aria-modal="true" aria-label="Görsel büyütme"');
     $.fancybox.defaults.i18n.tr = {
         CLOSE: 'Kapat', NEXT: 'Sonraki', PREV: 'Önceki', ERROR: 'Görsel açılamadı. Biraz sonra tekrar dene.', PLAY_START: 'Slayt gösterisini başlat',
         PLAY_STOP: 'Slayt gösterisini durdur', FULL_SCREEN: 'Tam ekran', THUMBS: 'Küçük görseller', DOWNLOAD: 'İndir', SHARE: 'Paylaş', ZOOM: 'Yakınlaştır'
@@ -2087,12 +2089,14 @@ tbOzellik.sira = [];
    (oneriKur) ve sonuçsuz arama sayfası (sayfa-kategori.js ▸ bosAramaYardimi). Sıra:
    1. Aynı sözcük tek başına ürün buluyorsa (sonuç yalnız filtre yüzünden boşsa) o.
    2. Yazım hatası: sözcükler kategori ve ürün adlarıyla karşılaştırılır ("yağdnlık" → yağdanlık).
-   3. Yakın arama: ek atılır ("fırçaları" → fırça), sonra tek tek sözcükler denenir ("siyah rondo" → rondo; Türkçede asıl ad sondadır).
+   3. Yakın arama: ek atılır ("fırçaları" → fırça), kullanım alanı korunur ("araç kokusu" → araç içi), sonra tek tek sözcükler denenir ("siyah rondo" → rondo; Türkçede asıl ad sondadır).
    Öneri ancak gerçekten ürün buluyorsa verilir. Kaynak platformun kendi araması (Visitor/advancedSearch); arama kayıtlarına parça sözcük düşmez.
    ========================================================================== */
 const tbYazim = (() => {
     const SONUC = new Map();
     const GENEL = ['set', 'seti', 'adet', 'için', 'ile', 've', 'bir', 'olan', 'ürün', 'ürünleri', 'fiyat', 'fiyatları', 'model', 'modelleri', 'en', 'ucuz', 'iyi', 'küçük', 'büyük', 'boy'];
+    /* Kullanım alanı bildiren sözcük: öteki sözcük bulunamazsa sonuç bu alandan çıkmaz ("araç kokusu" → araç içi; gider kapağına gitmez) */
+    const ALAN = { arac: 'araç içi', araba: 'araç içi', oto: 'araç içi', kedi: 'kedi', kopek: 'köpek' };
     const EK = /(larının|lerinin|ları|leri|lar|ler|sı|si|su|sü|ı|i|u|ü)$/;
 
     function sade(metin) {
@@ -2196,6 +2200,7 @@ const tbYazim = (() => {
         if (asil.length > 2) {
             asil.forEach((_, i) => { denemeler.push(asil.filter((__, j) => j !== i).join(' ')); });
         }
+        sozler.filter((s) => ALAN[sade(s)]).forEach((s) => { denemeler.push(ALAN[sade(s)]); });
         /* Yazılan sözcüğün kökü düzeltilmişinden önce gelir: "kovası" kova demektir, "kovalı" değil */
         sozler.filter((s) => asil.includes(duzeltme.get(s)?.[0] || s)).reverse().forEach((s) => { denemeler.push(kok(s), s, duzeltme.get(s)?.[0] || s); });
         const liste = [...new Set(denemeler)].filter((t) => t.length > 2 && t !== terim).slice(0, 16);
@@ -2222,7 +2227,14 @@ const tbYazim = (() => {
         return SONUC.get(terim);
     }
 
-    return { duzelt };
+    /* Aramada geçen renk ("siyah matara"): adında o renk olan ürün öne alınır; sıra bunun dışında değişmez */
+    const RENK = ['siyah', 'beyaz', 'gri', 'mor', 'lila', 'pembe', 'mavi', 'yeşil', 'kırmızı', 'sarı', 'turuncu', 'kahverengi', 'krem', 'gold', 'füme', 'şeffaf'].map(sade);
+    function renkOlcutu(aranan) {
+        const renkler = sade(aranan).split(/\s+/).filter((s) => RENK.includes(s));
+        return renkler.length ? (ad) => (renkler.every((r) => sade(ad).includes(r)) ? 0 : 1) : null;
+    }
+
+    return { duzelt, renkOlcutu };
 })();
 
 /* ==========================================================================
@@ -2535,6 +2547,15 @@ const tbYazim = (() => {
         let zaman = 0;
         let sira = 0;
         let son = '';
+        let cizilen = null;
+        /* Stok bilgisi sonradan gelirse açık öneri listesi bir kez yenilenir */
+        girdi.addEventListener('input', () => {
+            tbStok.getir().then((yeni) => {
+                if (yeni && cizilen && !kutu.hidden) {
+                    ciz(...cizilen);
+                }
+            });
+        }, { once: true });
         /* Ok tuşuyla seçilen öneri ekran okuyucuya bildirilir (aria-activedescendant) */
         panel.id = panel.id || `tbAraPanel${hepsi('[data-tb-ara-panel]').indexOf(panel)}`;
         girdi.setAttribute('role', 'combobox');
@@ -2558,6 +2579,7 @@ const tbYazim = (() => {
             panel.classList.remove('is-oneri');
             girdi.setAttribute('aria-expanded', 'false');
             son = '';
+            cizilen = null;
         }
 
         function yerelMi(adres) {
@@ -2571,20 +2593,22 @@ const tbYazim = (() => {
 
         /* yazilan: müşterinin yazdığı sözcük; öneri düzeltilmiş bir aramadan geliyorsa üstte hangi aramaya bakıldığı söylenir */
         function ciz(terim, veri, yazilan) {
-            const urunler = [];
-            const gorulen = {};
+            const bulunan = new Map();
             const kategoriler = [];
             (veri && veri.categories || []).forEach((kat) => {
                 if (kategoriler.length < 3 && kat.name && yerelMi(kat.url)) {
                     kategoriler.push(kat);
                 }
                 (kat.products || []).forEach((u) => {
-                    if (urunler.length < 6 && u?.id && yerelMi(u.url) && !gorulen[u.id]) {
-                        gorulen[u.id] = 1;
-                        urunler.push(u);
+                    if (u?.id && yerelMi(u.url) && !bulunan.has(u.id)) {
+                        bulunan.set(u.id, { ...u, tukendi: tbStok.tukendi(u.id, kat.id) });
                     }
                 });
             });
+            /* Stokta olanlar önce; tükenen ürünün sepet düğmesi yoktur */
+            const renk = tbYazim.renkOlcutu(yazilan || terim) || (() => 0);
+            const urunler = [...bulunan.values()].sort((a, b) => a.tukendi - b.tukendi || renk(a.name) - renk(b.name)).slice(0, 6);
+            cizilen = [terim, veri, yazilan];
             const vurgu = terim.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
             /* Eşleşen her sözcük vurgulanır; arama metni kaçışlandıktan sonra tek düzenli ifadeyle işaretlenir */
             const sozcukler = kacis(vurgu).split(/\s+/).filter((s) => s.length > 1);
@@ -2605,7 +2629,7 @@ const tbYazim = (() => {
                         u.image ? `<img src="${kacis(kucukGorsel(u.image))}" alt="" width="48" height="72" loading="lazy" decoding="async">` : '' 
                         }</span><span class="tb-oneri-m"><span class="tb-oneri-ad">${isaretle(u.name)}</span>${ 
                         u.price ? `<span class="tb-oneri-f"><b>${kacis(u.price)}</b>${indirim ? `<s>${kacis(u.list_price)}</s>${u.discount_rate > 0 ? `<em>%${Number.parseInt(u.discount_rate, 10)}</em>` : ''}` : ''}</span>` : '' 
-                        }</span></a><button type="button" class="tb-oneri-ekle" data-tb-oneri-ekle="${kacis(u.id)}" aria-label="${kacis(u.name)} — sepete ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></li>`;
+                        }</span></a>${u.tukendi ? '<span class="tb-oneri-yk">Tükendi</span>' : `<button type="button" class="tb-oneri-ekle" data-tb-oneri-ekle="${kacis(u.id)}" aria-label="${kacis(u.name)} — sepete ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`}</li>`;
                 }).join('')}</ul></div>`;
             }
             if (kategoriler.length) {
@@ -2767,12 +2791,15 @@ const tbYazim = (() => {
         }
     }
 
-    /* ---------- Mobil tam ekran arama ---------- */
+    /* ---------- Mobil tam ekran arama: odak pencerede kalır, kapanınca açan düğmeye döner ---------- */
+    let tamAcan = null;
+
     function tamAramaAc() {
         const tam = document.querySelector('[data-tb-ara-tam]');
         if (!tam) {
             return;
         }
+        tamAcan = document.activeElement;
         tam.classList.add('open');
         document.documentElement.classList.add('tb-kilit');
         const girdi = tam.querySelector('[data-tb-ara-input]');
@@ -2788,6 +2815,8 @@ const tbYazim = (() => {
             tam.classList.remove('open');
         }
         document.documentElement.classList.remove('tb-kilit');
+        tamAcan?.focus({ preventScroll: true });
+        tamAcan = null;
     }
 
     /* ---------- Duyurular ---------- */
@@ -3640,6 +3669,21 @@ const tbYazim = (() => {
                 }
                 return;
             }
+            const tam = olay.key === 'Tab' && document.querySelector('[data-tb-ara-tam].open');
+            if (tam) {
+                const odak = hepsi('a[href], button, input', tam).filter((o) => o.offsetParent && !o.disabled);
+                if (document.activeElement === (olay.shiftKey ? odak[0] : odak.at(-1)) || !tam.contains(document.activeElement)) {
+                    olay.preventDefault();
+                    odak.at(olay.shiftKey ? -1 : 0).focus();
+                }
+                return;
+            }
+            /* Platformun düğme görevli bağlantıları (adet − / +) boşluk tuşuyla da çalışır */
+            if (olay.key === ' ' && olay.target.matches('a[role="button"]')) {
+                olay.preventDefault();
+                olay.target.click();
+                return;
+            }
             /* "/" tuşu masaüstü aramaya odaklar */
             if (olay.key === '/' && !olay.ctrlKey && !olay.metaKey && !olay.altKey) {
                 const hedef = olay.target;
@@ -4208,6 +4252,38 @@ const tbRobot = {
     }
 };
 
+/* Canlı arama servisi (Visitor/advancedSearch) stok göndermez. Stoktaki ürünlerin numaraları /urun-bul sayfasında hazır durur (i: ürünler, h: sayılan
+   kategoriler); müşteri aramaya yazmaya başlayınca bir kez okunur, on dakika saklanır. Sayılmayan kategorideki ürüne "tükendi" denmez. */
+const tbStok = {
+    urunler: null,
+    kategoriler: null,
+    async getir() {
+        if (this.urunler) {
+            return false;
+        }
+        let k = null;
+        try {
+            k = JSON.parse(sessionStorage.getItem('tbStok'));
+        } catch { /* gizli pencere */ }
+        if (!k || Date.now() - k.z > 600000) {
+            const veri = await tbRobot.getir();
+            if (!veri?.i) {
+                return false;
+            }
+            k = { z: Date.now(), i: veri.i, h: veri.h };
+            try {
+                sessionStorage.setItem('tbStok', JSON.stringify(k));
+            } catch { /* saklanamazsa bu sayfada kullanılır */ }
+        }
+        this.urunler = new Set(k.i.split(','));
+        this.kategoriler = new Set(k.h.split(','));
+        return true;
+    },
+    tukendi(urun, kategori) {
+        return Boolean(this.urunler) && this.kategoriler.has(String(kategori)) && !this.urunler.has(String(urun));
+    }
+};
+
 (() => {
     const kok = document.querySelector('[data-tb-bul]');
     const veri = kok && tbRobot.ayikla(document);
@@ -4228,6 +4304,9 @@ const tbRobot = {
         const ic = `${s.g ? `<i aria-hidden="true"><svg><use href="#${kacis(s.g)}"/></svg></i>` : ''}<span><b>${kacis(s.a)}</b>${s.i ? `<small>${kacis(s.i)}</small>` : ''}</span><em>${sayi} ürün</em>`;
         return sayi ? `<li><a class="tb-bul-s" href="${kacis(adres)}">${ic}</a></li>` : '';
     }
+
+    /* Bütün ürünler aynı fiyat aralığındaysa bütçe sorulmaz, seçenek doğrudan listeyi açar */
+    const tekFiyat = (n) => n.s.slice(0, 3).filter(Boolean).length < 2;
 
     function yolYaz(parcalar) {
         yol.hidden = !parcalar.length;
@@ -4252,7 +4331,7 @@ const tbRobot = {
             robot('dusun');
             soz.textContent = 'Güzel, biraz daha daraltalım.';
             yolYaz([['', kim.a]]);
-            alan.innerHTML = `<h2 class="tb-bul-h"><small>2 / 3</small>${kim.k === 'hediye' ? 'Nasıl biri?' : 'Ne işine yarasın?'}</h2><ul class="tb-bul-l">${kim.n.map((n) => secenek(`#${kim.k}.${n.k}`, n, n.s[3])).join('')}</ul>`;
+            alan.innerHTML = `<h2 class="tb-bul-h"><small>2 / 3</small>${kim.k === 'hediye' ? 'Nasıl biri?' : 'Ne işine yarasın?'}</h2><ul class="tb-bul-l">${kim.n.map((n) => secenek(tekFiyat(n) ? tbRobot.liste(veri, { kim, ne: n, butce: tbRobot.BUTCE[3] }) : `#${kim.k}.${n.k}`, n, n.s[3])).join('')}</ul>`;
         } else {
             robot('dusun');
             soz.textContent = `Stokta ${ne.s[3]} ürün buldum. Son soru!`;
@@ -4272,13 +4351,16 @@ const tbRobot = {
     }
 
     alan.addEventListener('click', (olay) => {
-        const bag = olay.target.closest('.is-butce a');
+        const bag = olay.target.closest('a[href*="robot="]');
         if (bag) {
             tbRobot.yaz({ veri, yol: new URL(bag.href).searchParams.get('robot'), yeni: 1 });
         }
     });
     window.addEventListener('hashchange', () => { ciz(true); });
-    ciz(false);
+    /* İlk soruyu sunucu basar (_urun_bul.twig); adreste cevap varsa ya da sekme geri gelirse buradan çizilir */
+    if (location.hash) {
+        ciz(false);
+    }
 })();
 
 /* ==========================================================================
