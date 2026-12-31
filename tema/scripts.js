@@ -4175,7 +4175,7 @@ const tbYazim = (() => {
     const yol = kok.querySelector('[data-tb-bul-yol]');
     const ILK = soz.textContent.trim();
     const kacis = (m) => String(m ?? '').replace(/[&<>"']/g, (h) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[h]));
-    const urunler = veri.u.map((u) => ({ ...u, tutar: Number.parseFloat(String(u.f).replace(/<[^>]*>/g, '').replace(/[^\d,]/g, '').replace(',', '.')) || 0, puan: Number.parseFloat(String(u.p).replace(',', '.')) || 0, oy: Number.parseInt(u.y, 10) || 0 })).filter((u) => u.tutar > 0);
+    const urunler = veri.u.map((u) => ({ ...u, c: Number(u.c), tutar: Number.parseFloat(String(u.f).replace(/<[^>]*>/g, '').replace(/[^\d,]/g, '').replace(',', '.')) || 0, puan: Number.parseFloat(String(u.p).replace(',', '.')) || 0, oy: Number.parseInt(u.y, 10) || 0 })).filter((u) => u.tutar > 0);
     const uyanlar = (kategoriler) => urunler.filter((u) => kategoriler.includes(u.c));
     let gosterilen = DILIM;
 
