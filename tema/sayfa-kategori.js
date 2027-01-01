@@ -186,7 +186,7 @@
             sayimZaman = setTimeout(async () => {
                 try {
                     const yanit = await tbGetir(taslakAdres(), { credentials: 'same-origin' }, 8000);
-                    const sonuc = yanit.ok && /data-toplam="(\d+)"/.exec(await yanit.text());
+                    const sonuc = yanit.ok && (await yanit.text()).match(/data-toplam="(\d+)"/);
                     if (sonuc && no === sayimNo && acikMi()) {
                         dugmeYaz(Number(sonuc[1]) ? `${Number(sonuc[1]).toLocaleString('tr-TR')} ürünü göster` : 'Bu seçimde ürün yok');
                     }
